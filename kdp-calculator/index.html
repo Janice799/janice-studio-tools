@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="en" data-wide>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>KDP Studio Calculator</title>
+  <meta name="description" content="Free Amazon KDP Paperback Cover, Spine Width, 300 DPI Pixel & 2026 Royalty Calculator with Pre-Flight Checklist." />
+  <style>
+    :root {
+      --bg: #f6f3ee;
+      --surface: #ffffff;
+      --surface-2: #efeae2;
+      --ink: #1e1b18;
+      --muted: #6c655e;
+      --line: #ddd5ca;
+      --accent: #d95d1e;
+      --accent-soft: rgba(217, 93, 30, 0.11);
+      --ok: #1f7a4c;
+      --ok-soft: rgba(31, 122, 76, 0.12);
+      --warn: #b45309;
+      --warn-soft: rgba(180, 83, 9, 0.12);
+      --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      --sans: "Pretendard", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #151412;
+        --surface: #1e1c19;
+        --surface-2: #282521;
+        --ink: #f3efe9;
+        --muted: #a69f96;
+        --line: #34302b;
+        --accent: #f07638;
+        --accent-soft: rgba(240, 118, 56, 0.15);
+        --ok: #34d399;
+        --ok-soft: rgba(52, 211, 153, 0.14);
+        --warn: #fbbf24;
+        --warn-soft: rgba(251, 191, 36, 0.14);
+      }
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--sans);
+      -webkit-font-smoothing: antialiased;
+    }
+    body {
+      padding: 16px 16px calc(28px + env(safe-area-inset-bottom));
+      max-width: 960px;
+      margin: 0 auto;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 12px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 16px;
+    }
+    .brand-kicker {
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+    h1 {
+      font-size: 22px;
+      line-height: 1.2;
+      margin: 0;
+      letter-spacing: -0.02em;
+    }
+    .badge {
+      font-family: var(--mono);
+      font-size: 11px;
+      padding: 4px 8px;
+      border-radius: 6px;
+      background: var(--surface-2);
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+      background: var(--surface-2);
+      padding: 4px;
+      border-radius: 12px;
+      margin-bottom: 16px;
+    }
+    .tab-btn {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-family: var(--sans);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 10px 8px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+    .tab-btn.active {
+      background: var(--surface);
+      color: var(--ink);
+      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+    }
+
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+    @media (min-width: 720px) {
+      .grid-2 { grid-template-columns: 1.05fr 0.95fr; align-items: start; }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 16px;
+    }
+    .card-title {
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      margin: 0 0 12px;
+    }
+
+    .field { margin-bottom: 12px; }
+    .field:last-child { margin-bottom: 0; }
+    label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+    label span.val {
+      font-family: var(--mono);
+      color: var(--accent);
+    }
+    select, input[type="number"] {
+      width: 100%;
+      font-family: var(--sans);
+      font-size: 15px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: var(--bg);
+      color: var(--ink);
+      outline: none;
+    }
+    select:focus, input[type="number"]:focus {
+      border-color: var(--accent);
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      margin-top: 6px;
+    }
+
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .chip {
+      border: 1px solid var(--line);
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--mono);
+      font-size: 11px;
+      padding: 5px 9px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .chip:hover { border-color: var(--accent); color: var(--accent); }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .metric {
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 10px 12px;
+      min-width: 0;
+    }
+    .metric-label {
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .metric-val {
+      font-family: var(--mono);
+      font-size: 16px;
+      font-weight: 700;
+      word-break: break-word;
+    }
+    .metric-sub {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .metric.highlight {
+      background: var(--accent-soft);
+      border-color: transparent;
+    }
+    .metric.highlight .metric-val { color: var(--accent); }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 7px 10px;
+      border-radius: 8px;
+      width: 100%;
+    }
+    .status-pill.ok { background: var(--ok-soft); color: var(--ok); }
+    .status-pill.warn { background: var(--warn-soft); color: var(--warn); }
+
+    .blueprint-wrap {
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 12px;
+      margin-top: 12px;
+    }
+    .blueprint-cap {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+    svg#blueprint {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .check-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 11px 0;
+      border-bottom: 1px solid var(--line);
+      cursor: pointer;
+    }
+    .check-item:last-child { border-bottom: 0; }
+    .check-item input {
+      margin-top: 3px;
+      width: 18px;
+      height: 18px;
+      accent-color: var(--accent);
+      flex-shrink: 0;
+    }
+    .check-title { font-size: 14px; font-weight: 600; }
+    .check-desc { font-size: 12px; color: var(--muted); margin-top: 2px; line-height: 1.4; }
+    .check-item.done .check-title { text-decoration: line-through; color: var(--muted); }
+
+    .progress-bar {
+      height: 8px;
+      background: var(--surface-2);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+    .progress-fill {
+      height: 100%;
+      background: var(--ok);
+      width: 0%;
+      transition: width 0.2s ease;
+    }
+
+    .ad-slot {
+      margin-top: 16px;
+      border: 1px dashed var(--line);
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .ad-slot strong { color: var(--ink); }
+    .btn-ghost {
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 7px 11px;
+      border-radius: 8px;
+      text-decoration: none;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+  </style>
+
+  /* ---- Janice Studio hub nav (added for GitHub Pages) ---- */
+  .studio-nav{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px;margin:0 0 16px;padding:9px 13px;border:1px solid var(--line,#ddd5ca);border-radius:12px;background:var(--surface,var(--paper,#fff));font-family:var(--sans,system-ui,sans-serif);font-size:12.5px;font-weight:400;line-height:1.4;text-align:left}
+  .studio-nav a{color:var(--muted,#6c655e);text-decoration:none;border-bottom:1px solid transparent;padding-bottom:1px;white-space:nowrap}
+  .studio-nav a:hover,.studio-nav a:focus-visible{color:var(--accent,#d95d1e);border-bottom-color:var(--accent,#d95d1e)}
+  .studio-nav .home{color:var(--ink,#1e1b18);font-weight:700}
+  .studio-nav .links{display:flex;flex-wrap:wrap;gap:6px 14px}
+  footer.studio-foot{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:baseline;justify-content:space-between;margin:25px 0 4px;padding-top:14px;border-top:1px solid var(--line,#ddd5ca);font-family:var(--sans,system-ui,sans-serif);font-size:12px;color:var(--muted,#6c655e);text-align:left}
+  footer.studio-foot a{color:inherit;text-decoration:none;border-bottom:1px solid transparent;padding-bottom:1px}
+  footer.studio-foot a:hover,footer.studio-foot a:focus-visible{color:var(--accent,#d95d1e);border-bottom-color:var(--accent,#d95d1e)}
+  footer.studio-foot .links{display:flex;flex-wrap:wrap;gap:6px 14px}
+  @media (max-width:520px){.studio-nav{font-size:11.5px;padding:8px 11px}.studio-nav .links{gap:4px 11px}footer.studio-foot{font-size:11.5px}}
+</head>
+<body>
+    <nav class="studio-nav" aria-label="Janice Studio">
+    <a class="home" href="../">&larr; Janice Studio 홈</a>
+    <span class="links">
+      <a href="https://payhip.com/JaniceStudio" target="_blank" rel="noopener">스토어</a>
+      <a href="https://payhip.com/b/9eBY5" target="_blank" rel="noopener">컬러링북 3종 번들 $9.99</a>
+      <a href="https://payhip.com/b/TB6Q3" target="_blank" rel="noopener">Learn Hangul $6.99</a>
+    </span>
+  </nav>
+
+  <header>
+    <div>
+      <div class="brand-kicker">KDP STUDIO · 2026 SPEC</div>
+      <h1>KDP Cover &amp; Royalty Calculator</h1>
+    </div>
+    <div class="badge">300 DPI · Exact</div>
+  </header>
+
+  <div class="tabs" role="tablist">
+    <button class="tab-btn active" data-tab="cover" role="tab">📐 Cover &amp; Spine</button>
+    <button class="tab-btn" data-tab="royalty" role="tab">💵 Royalty</button>
+    <button class="tab-btn" data-tab="check" role="tab">✅ Pre-Flight</button>
+  </div>
+
+  <!-- TAB 1: COVER & SPINE -->
+  <section id="tab-cover" class="panel active">
+    <div class="grid-2">
+      <div class="card">
+        <h2 class="card-title">Book Specs</h2>
+
+        <div class="field">
+          <label for="trimSize">Trim Size</label>
+          <select id="trimSize">
+            <option value="8.5,11" selected>8.5 × 11 in (Coloring / Workbook)</option>
+            <option value="8.5,8.5">8.5 × 8.5 in (Square Kids / Activity)</option>
+            <option value="6,9">6 × 9 in (Trade Paperback / Journal)</option>
+            <option value="7,10">7 × 10 in (Planner / Textbook)</option>
+            <option value="5.5,8.5">5.5 × 8.5 in (Digest / Novel)</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="paperType">Paper &amp; Ink</label>
+          <select id="paperType">
+            <option value="0.002252" selected>Black &amp; White · White Paper (0.002252"/pg)</option>
+            <option value="0.0025">Black &amp; White · Cream Paper (0.0025"/pg)</option>
+            <option value="0.002347">Standard / Premium Color (0.002347"/pg)</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="pages">Page Count <span class="val" id="pagesLabel">102 pp</span></label>
+          <input type="number" id="pages" min="24" max="828" step="2" value="102" />
+          <input type="range" id="pagesRange" min="24" max="400" step="2" value="102" />
+          <div class="preset-row">
+            <button type="button" class="chip" data-pages="102">102p (50-sheet Coloring)</button>
+            <button type="button" class="chip" data-pages="120">120p (Journal)</button>
+            <button type="button" class="chip" data-pages="200">200p (Workbook)</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">Full-Wrap Cover Output</h2>
+
+        <div class="metrics">
+          <div class="metric highlight">
+            <div class="metric-label">Full-Wrap PDF (with 0.125" bleed)</div>
+            <div class="metric-val" id="fullInches">17.480 × 11.250 in</div>
+            <div class="metric-sub" id="fullPixels">5244 × 3375 px @ 300 DPI</div>
+          </div>
+          <div class="metric">
+            <div class="metric-label">Spine Width</div>
+            <div class="metric-val" id="spineVal">0.230 in</div>
+            <div class="metric-sub" id="spineMm">5.84 mm</div>
+          </div>
+          <div class="metric">
+            <div class="metric-label">Safe Margin (Spine Text)</div>
+            <div class="metric-val" id="spineSafe">0.105 in</div>
+            <div class="metric-sub">0.0625" clearance each side</div>
+          </div>
+          <div class="metric">
+            <div class="metric-label">Barcode Blank Box</div>
+            <div class="metric-val">2.0 × 1.2 in</div>
+            <div class="metric-sub">600 × 360 px · Back bottom-right</div>
+          </div>
+        </div>
+
+        <div id="spineStatus" class="status-pill ok">✓ Spine text allowed (≥ 79 pages)</div>
+
+        <div class="blueprint-wrap">
+          <div class="blueprint-cap">
+            <span>LIVE COVER BLUEPRINT</span>
+            <span id="bpDims">17.48" × 11.25"</span>
+          </div>
+          <svg id="blueprint" viewBox="0 0 420 260" aria-label="KDP Cover Blueprint"></svg>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: ROYALTY -->
+  <section id="tab-royalty" class="panel">
+    <div class="grid-2">
+      <div class="card">
+        <h2 class="card-title">Pricing &amp; Market</h2>
+
+        <div class="field">
+          <label for="marketplace">Marketplace</label>
+          <select id="marketplace">
+            <option value="USD" selected>Amazon.com (USD $)</option>
+            <option value="GBP">Amazon.co.uk (GBP £)</option>
+            <option value="EUR">Amazon.de / FR (EUR €)</option>
+            <option value="JPY">Amazon.co.jp (JPY ¥)</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="inkType">Interior Ink</label>
+          <select id="inkType">
+            <option value="bw" selected>Black &amp; White Ink</option>
+            <option value="std_color">Standard Color Ink</option>
+            <option value="prem_color">Premium Color Ink</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="royaltyPages">Pages <span class="val" id="royaltyPagesLabel">102 pp</span></label>
+          <input type="number" id="royaltyPages" min="24" max="828" value="102" />
+        </div>
+
+        <div class="field">
+          <label for="listPrice">List Price <span class="val" id="tierBadge">60% Tier</span></label>
+          <input type="number" id="listPrice" min="1" step="0.01" value="9.99" />
+          <div class="preset-row">
+            <button type="button" class="chip" data-price="7.99">$7.99 (50%)</button>
+            <button type="button" class="chip" data-price="9.99">$9.99 (60%)</button>
+            <button type="button" class="chip" data-price="12.99">$12.99 (60%)</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">Estimated Earnings</h2>
+        <div class="metrics">
+          <div class="metric highlight">
+            <div class="metric-label">Royalty Per Sale</div>
+            <div class="metric-val" id="netRoyalty">$3.15</div>
+            <div class="metric-sub" id="royaltyRateLabel">60% rate applied</div>
+          </div>
+          <div class="metric">
+            <div class="metric-label">Printing Cost</div>
+            <div class="metric-val" id="printCost">$2.84</div>
+            <div class="metric-sub" id="printFormula">$1.00 + $0.012/pg</div>
+          </div>
+          <div class="metric">
+            <div class="metric-label">Minimum List Price</div>
+            <div class="metric-val" id="minPrice">$4.74</div>
+            <div class="metric-sub">Print ÷ Royalty Rate</div>
+          </div>
+          <div class="metric">
+            <div class="metric-label">100 Sales / Month</div>
+            <div class="metric-val" id="monthlyEst">$315.00</div>
+            <div class="metric-sub">Net before tax</div>
+          </div>
+        </div>
+        <div id="priceStatus" class="status-pill ok">✓ Qualifies for 60% royalty tier (≥ $9.99)</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 3: PRE-FLIGHT CHECKLIST -->
+  <section id="tab-check" class="panel">
+    <div class="card">
+      <h2 class="card-title">KDP Upload &amp; Review Pre-Flight (<span id="checkCount">0/6</span>)</h2>
+      <div class="progress-bar"><div class="progress-fill" id="checkProgress"></div></div>
+      <div id="checklist"></div>
+    </div>
+  </section>
+
+  <div class="ad-slot">
+    <div><strong>Sponsored / Digital Pack</strong> · Ready-to-color Bold &amp; Easy 50-Page PDFs</div>
+    <a class="btn-ghost" href="prompt:KDP 계산기 미니앱에서 내 컬러링북 홍보 링크나 애드센스 연결하는 법 알려줘">수익화 연결 ↗</a>
+  </div>
+
+  <script>
+    // Tabs
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+      });
+    });
+
+    // Cover & Spine Calculator
+    const trimEl = document.getElementById('trimSize');
+    const paperEl = document.getElementById('paperType');
+    const pagesEl = document.getElementById('pages');
+    const rangeEl = document.getElementById('pagesRange');
+
+    function updateCover() {
+      const [w, h] = trimEl.value.split(',').map(Number);
+      const thick = Number(paperEl.value);
+      let pp = Math.max(24, Math.min(828, Number(pagesEl.value) || 24));
+      document.getElementById('pagesLabel').textContent = pp + ' pp';
+      rangeEl.value = Math.min(400, pp);
+
+      const spine = pp * thick;
+      const bleed = 0.125;
+      const fullW = (w * 2) + spine + (bleed * 2);
+      const fullH = h + (bleed * 2);
+      const pxW = Math.round(fullW * 300);
+      const pxH = Math.round(fullH * 300);
+
+      document.getElementById('fullInches').textContent = `${fullW.toFixed(3)} × ${fullH.toFixed(3)} in`;
+      document.getElementById('fullPixels').textContent = `${pxW} × ${pxH} px @ 300 DPI`;
+      document.getElementById('spineVal').textContent = `${spine.toFixed(3)} in`;
+      document.getElementById('spineMm').textContent = `${(spine * 25.4).toFixed(2)} mm`;
+      document.getElementById('bpDims').textContent = `${fullW.toFixed(2)}" × ${fullH.toFixed(2)}"`;
+
+      const safeText = Math.max(0, spine - 0.125);
+      document.getElementById('spineSafe').textContent = `${safeText.toFixed(3)} in`;
+
+      const status = document.getElementById('spineStatus');
+      if (pp >= 79) {
+        status.className = 'status-pill ok';
+        status.textContent = '✓ Spine text allowed (≥ 79 pages)';
+      } else {
+        status.className = 'status-pill warn';
+        status.textContent = '⚠ Under 79 pages: KDP forbids spine text';
+      }
+
+      drawBlueprint(w, h, spine, fullW, fullH);
+    }
+
+    function drawBlueprint(w, h, spine, fullW, fullH) {
+      const svg = document.getElementById('blueprint');
+      const pad = 16;
+      const maxW = 420 - pad * 2;
+      const maxH = 260 - pad * 2;
+      const scale = Math.min(maxW / fullW, maxH / fullH);
+      const drawW = fullW * scale;
+      const drawH = fullH * scale;
+      const x0 = (420 - drawW) / 2;
+      const y0 = (260 - drawH) / 2;
+      const bleedPx = 0.125 * scale;
+      const trimW = w * scale;
+      const spinePx = spine * scale;
+
+      const bcW = 2.0 * scale;
+      const bcH = 1.2 * scale;
+      const bcX = x0 + bleedPx + trimW - bcW - (0.25 * scale);
+      const bcY = y0 + drawH - bleedPx - bcH - (0.25 * scale);
+
+      svg.innerHTML = `
+        <rect x="${x0}" y="${y0}" width="${drawW}" height="${drawH}" rx="3" fill="rgba(217,93,30,0.08)" stroke="#d95d1e" stroke-dasharray="4 3" stroke-width="1.2"/>
+        <rect x="${x0 + bleedPx}" y="${y0 + bleedPx}" width="${trimW}" height="${drawH - bleedPx*2}" fill="var(--surface)" stroke="var(--line)" stroke-width="1"/>
+        <rect x="${x0 + bleedPx + trimW}" y="${y0 + bleedPx}" width="${spinePx}" height="${drawH - bleedPx*2}" fill="rgba(217,93,30,0.22)" stroke="#d95d1e" stroke-width="1"/>
+        <rect x="${x0 + bleedPx + trimW + spinePx}" y="${y0 + bleedPx}" width="${trimW}" height="${drawH - bleedPx*2}" fill="var(--surface)" stroke="var(--line)" stroke-width="1"/>
+        <rect x="${bcX}" y="${bcY}" width="${bcW}" height="${bcH}" fill="#ffffff" stroke="#1f7a4c" stroke-width="1.2"/>
+        <text x="${bcX + bcW/2}" y="${bcY + bcH/2 + 3}" text-anchor="middle" font-family="monospace" font-size="8" fill="#1f7a4c">BARCODE</text>
+        <text x="${x0 + bleedPx + trimW/2}" y="${y0 + drawH/2}" text-anchor="middle" font-family="sans-serif" font-size="11" font-weight="700" fill="var(--muted)">BACK</text>
+        <text x="${x0 + bleedPx + trimW + spinePx + trimW/2}" y="${y0 + drawH/2}" text-anchor="middle" font-family="sans-serif" font-size="11" font-weight="700" fill="var(--muted)">FRONT</text>
+      `;
+    }
+
+    trimEl.addEventListener('change', updateCover);
+    paperEl.addEventListener('change', updateCover);
+    pagesEl.addEventListener('input', updateCover);
+    rangeEl.addEventListener('input', () => { pagesEl.value = rangeEl.value; updateCover(); });
+    document.querySelectorAll('[data-pages]').forEach(b => {
+      b.addEventListener('click', () => { pagesEl.value = b.dataset.pages; updateCover(); });
+    });
+
+    // Royalty Calculator (2026 KDP USD/GBP/EUR/JPY rates for B&W & Color)
+    const mktEl = document.getElementById('marketplace');
+    const inkEl = document.getElementById('inkType');
+    const rPagesEl = document.getElementById('royaltyPages');
+    const priceEl = document.getElementById('listPrice');
+
+    const RULES = {
+      USD: { sym: '$', thresh: 9.99, bw: [1.00, 0.012], std_color: [1.00, 0.0255], prem_color: [1.00, 0.065] },
+      GBP: { sym: '£', thresh: 7.99, bw: [0.85, 0.010], std_color: [0.85, 0.020], prem_color: [0.85, 0.055] },
+      EUR: { sym: '€', thresh: 9.99, bw: [0.75, 0.012], std_color: [0.75, 0.024], prem_color: [0.75, 0.060] },
+      JPY: { sym: '¥', thresh: 1000, bw: [422, 2], std_color: [422, 4], prem_color: [422, 10] }
+    };
+
+    function updateRoyalty() {
+      const mkt = mktEl.value;
+      const r = RULES[mkt];
+      const ink = inkEl.value;
+      const pp = Math.max(24, Math.min(828, Number(rPagesEl.value) || 102));
+      const price = Math.max(0, Number(priceEl.value) || 0);
+      document.getElementById('royaltyPagesLabel').textContent = pp + ' pp';
+
+      const [fixed, perPg] = r[ink];
+      const print = fixed + (pp <= 108 && ink === 'bw' && mkt === 'USD' ? pp * perPg : pp * perPg);
+      // KDP 2026: under threshold = 50%, >= threshold = 60%
+      const rate = price >= r.thresh ? 0.60 : 0.50;
+      const net = Math.max(0, (price * rate) - print);
+      const minP = print / rate;
+
+      const dec = mkt === 'JPY' ? 0 : 2;
+      document.getElementById('tierBadge').textContent = `${Math.round(rate * 100)}% Tier`;
+      document.getElementById('netRoyalty').textContent = `${r.sym}${net.toFixed(dec)}`;
+      document.getElementById('royaltyRateLabel').textContent = `${Math.round(rate * 100)}% rate applied`;
+      document.getElementById('printCost').textContent = `${r.sym}${print.toFixed(dec)}`;
+      document.getElementById('printFormula').textContent = `${r.sym}${fixed} + ${r.sym}${perPg}/pg`;
+      document.getElementById('minPrice').textContent = `${r.sym}${minP.toFixed(dec)}`;
+      document.getElementById('monthlyEst').textContent = `${r.sym}${(net * 100).toFixed(dec)}`;
+
+      const ps = document.getElementById('priceStatus');
+      if (price < minP) {
+        ps.className = 'status-pill warn';
+        ps.textContent = `⚠ Below minimum list price (${r.sym}${minP.toFixed(dec)})`;
+      } else if (price >= r.thresh) {
+        ps.className = 'status-pill ok';
+        ps.textContent = `✓ Qualifies for 60% royalty tier (≥ ${r.sym}${r.thresh})`;
+      } else {
+        ps.className = 'status-pill warn';
+        ps.textContent = `50% tier: raise to ${r.sym}${r.thresh}+ for 60% royalty`;
+      }
+    }
+
+    mktEl.addEventListener('change', updateRoyalty);
+    inkEl.addEventListener('change', updateRoyalty);
+    rPagesEl.addEventListener('input', updateRoyalty);
+    priceEl.addEventListener('input', updateRoyalty);
+    document.querySelectorAll('[data-price]').forEach(b => {
+      b.addEventListener('click', () => { priceEl.value = b.dataset.price; updateRoyalty(); });
+    });
+
+    // Checklist with per-item localStorage keys
+    const ITEMS = [
+      { id: 'kdp_chk_1', title: '1-bit /DeviceGray Interior PDF (< 10MB)', desc: 'Avoid /ICCBased colorspace so KDP Print Previewer converts in < 1 minute.' },
+      { id: 'kdp_chk_2', title: 'Odd-Page Single-Sided Layout (0.5"+ margin)', desc: 'Coloring pages on odd pages only; even pages 100% blank.' },
+      { id: 'kdp_chk_3', title: 'Full-Wrap Cover 300 DPI + 0.125" Bleed', desc: 'Exact width = (Trim × 2) + Spine + 0.25".' },
+      { id: 'kdp_chk_4', title: '2.0" × 1.2" White Barcode Box Clear', desc: 'Bottom-right back cover must stay completely empty for KDP ISBN.' },
+      { id: 'kdp_chk_5', title: 'AI-Generated Content Disclosure Checked', desc: 'Required during paperback content upload if using AI art.' },
+      { id: 'kdp_chk_6', title: 'List Price ≥ $9.99 for 60% Royalty', desc: 'Below $9.99 drops KDP paperback royalty from 60% to 50%.' }
+    ];
+
+    const listEl = document.getElementById('checklist');
+    function renderChecklist() {
+      let done = 0;
+      listEl.innerHTML = '';
+      ITEMS.forEach(item => {
+        const checked = localStorage.getItem(item.id) === '1';
+        if (checked) done++;
+        const row = document.createElement('label');
+        row.className = 'check-item' + (checked ? ' done' : '');
+        row.innerHTML = `
+          <input type="checkbox" ${checked ? 'checked' : ''} />
+          <div>
+            <div class="check-title">${item.title}</div>
+            <div class="check-desc">${item.desc}</div>
+          </div>
+        `;
+        row.querySelector('input').addEventListener('change', e => {
+          localStorage.setItem(item.id, e.target.checked ? '1' : '0');
+          renderChecklist();
+        });
+        listEl.appendChild(row);
+      });
+      document.getElementById('checkCount').textContent = `${done}/${ITEMS.length}`;
+      document.getElementById('checkProgress').style.width = `${(done / ITEMS.length) * 100}%`;
+    }
+
+    updateCover();
+    updateRoyalty();
+    renderChecklist();
+  </script>
+  <footer class="studio-foot">
+    <span>From <a href="../">Janice Studio</a> — free tools for makers &amp; sellers.</span>
+    <span class="links">
+      <a href="../">&larr; Janice Studio 홈</a>
+      <a href="https://payhip.com/b/9eBY5" target="_blank" rel="noopener">컬러링북 3종 번들 $9.99</a>
+      <a href="https://payhip.com/b/TB6Q3" target="_blank" rel="noopener">Learn Hangul 워크북 $6.99</a>
+      <a href="https://payhip.com/JaniceStudio" target="_blank" rel="noopener">스토어 전체</a>
+    </span>
+  </footer>
+
+</body>
+</html>

@@ -1,0 +1,34 @@
+# Janice Studio — Free Web Tools
+
+Three free, browser-only tools for KDP self-publishers and online sellers.
+No sign-up, no server, no API keys — every calculation runs in the visitor's browser.
+
+**Live site:** https://janice799.github.io/janice-studio-tools/
+
+| Tool | Path | What it does |
+| --- | --- | --- |
+| KDP Cover &amp; Royalty Calculator | `/kdp-calculator/` | Spine width, 300 DPI full-wrap size, 2026 royalty rates and a pre-flight checklist for Amazon KDP paperbacks. |
+| Korean Benefit Calculator (지원금 1분 계산기) | `/kr-benefit-calc/` | Severance pay, unemployment benefit and the National Employment Support program in one screen. |
+| Seller Copy Studio (판매글 스튜디오) | `/seller-copy-studio/` | Drafts second-hand listings, blog reviews and SNS promo posts from a few item details. |
+
+The landing page (`/`) also links the Janice Studio digital store on Payhip
+([store](https://payhip.com/JaniceStudio) · [Learn Hangul workbook $6.99](https://payhip.com/b/TB6Q3) · [The Cozy Collection $9.99](https://payhip.com/b/9eBY5)).
+
+## Structure
+
+```
+index.html               landing page / tool hub
+kdp-calculator/          tool 1
+kr-benefit-calc/         tool 2
+seller-copy-studio/      tool 3
+.nojekyll                serve files as-is on GitHub Pages
+```
+
+Each tool page is a single self-contained HTML file (inline CSS and JS) with a
+"← Janice Studio 홈" link back to the hub. Static hosting only: `main` branch,
+repository root.
+
+## License
+
+Tool code: free to use as-is. Store products (PDFs) are sold separately under
+their own personal-use license.

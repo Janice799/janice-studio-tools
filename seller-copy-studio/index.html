@@ -1,0 +1,1219 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>판매글 스튜디오</title>
+<meta property="og:title" content="판매글 스튜디오" />
+<meta property="og:description" content="당근 판매글·블로그 후기·인스타 홍보글을 3초 만에." />
+<meta property="og:type" content="website" />
+<meta name="description" content="당근·번개장터 중고판매글, 블로그 체험단·내돈내산 후기 뼈대, 인스타·스레드 홍보글과 해시태그를 클릭 한 번에 만들어 주는 무료 카피 생성기. 회원가입·API 없이 브라우저에서 바로." />
+<meta name="theme-color" content="#f6f1e7" media="(prefers-color-scheme: light)" />
+<meta name="theme-color" content="#141210" media="(prefers-color-scheme: dark)" />
+<meta name="robots" content="index,follow" />
+<!--
+  판매글 스튜디오 (단일 HTML, 외부 요청 0건)
+  - 템플릿 + 스마트 조합 엔진: 입력값을 문장 풀과 조합해 제목·본문·해시태그를 만듭니다.
+  - '다시 쓰기'를 누르면 같은 입력으로 다른 표현이 나옵니다(시드 변경).
+  - 입력값은 브라우저 밖으로 나가지 않습니다.
+-->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "판매글 스튜디오",
+  "applicationCategory": "BusinessApplication",
+  "operatingSystem": "Any",
+  "inLanguage": "ko-KR",
+  "description": "중고판매글, 블로그 후기 뼈대, SNS 홍보글을 만들어 주는 무료 카피 생성기",
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "KRW" }
+}
+</script>
+<style>
+  :root{
+    color-scheme:light;
+    --bg:#f4efe5;
+    --paper:#fffdf8;
+    --paper-2:#ece5d7;
+    --ink:#191614;
+    --muted:#6b625a;
+    --line:#e2d9c8;
+    --line-2:#cfc3ad;
+    --accent:#f2501d;
+    --accent-ink:#fff;
+    --accent-soft:rgba(242,80,29,.10);
+    --teal:#0f6f60;
+    --teal-soft:rgba(15,111,96,.10);
+    --shadow:0 1px 2px rgba(25,22,20,.05), 0 10px 26px rgba(25,22,20,.06);
+    --sans:"Pretendard",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+    --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,"D2Coding",monospace;
+    --disp:"Black Han Sans","Pretendard",-apple-system,sans-serif;
+    --r:16px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      color-scheme:dark;
+      --bg:#141210; --paper:#1d1a17; --paper-2:#272320; --ink:#f6f0e6; --muted:#a89c8e;
+      --line:#2e2925; --line-2:#443c35; --accent:#ff7a4d; --accent-ink:#1a0d06; --accent-soft:rgba(255,122,77,.13);
+      --teal:#5fd3bf; --teal-soft:rgba(95,211,191,.12);
+      --shadow:0 1px 2px rgba(0,0,0,.4), 0 12px 30px rgba(0,0,0,.3);
+    }
+  }
+  :root[data-theme="light"]{
+    color-scheme:light;
+    --bg:#f4efe5; --paper:#fffdf8; --paper-2:#ece5d7; --ink:#191614; --muted:#6b625a;
+    --line:#e2d9c8; --line-2:#cfc3ad; --accent:#f2501d; --accent-ink:#fff; --accent-soft:rgba(242,80,29,.10);
+    --teal:#0f6f60; --teal-soft:rgba(15,111,96,.10);
+    --shadow:0 1px 2px rgba(25,22,20,.05), 0 10px 26px rgba(25,22,20,.06);
+  }
+  :root[data-theme="dark"]{
+    color-scheme:dark;
+    --bg:#141210; --paper:#1d1a17; --paper-2:#272320; --ink:#f6f0e6; --muted:#a89c8e;
+    --line:#2e2925; --line-2:#443c35; --accent:#ff7a4d; --accent-ink:#1a0d06; --accent-soft:rgba(255,122,77,.13);
+    --teal:#5fd3bf; --teal-soft:rgba(95,211,191,.12);
+    --shadow:0 1px 2px rgba(0,0,0,.4), 0 12px 30px rgba(0,0,0,.3);
+  }
+
+  *{box-sizing:border-box}
+  body{
+    margin:0;padding:0 16px calc(44px + env(safe-area-inset-bottom));
+    background:
+      radial-gradient(900px 300px at 12% -60px, var(--accent-soft), transparent 70%),
+      repeating-linear-gradient(90deg, transparent 0 39px, rgba(25,22,20,.018) 39px 40px),
+      var(--bg);
+    color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.55;
+    -webkit-font-smoothing:antialiased;
+  }
+  @media (min-width:760px){ body{padding:0 28px calc(60px + env(safe-area-inset-bottom)); font-size:16px} }
+  .wrap{max-width:1060px;margin:0 auto}
+
+  header{padding:24px 0 0}
+  .top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .brand{display:flex;align-items:center;gap:9px;font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+  .brand .chip{background:var(--ink);color:var(--bg);padding:3px 7px;border-radius:5px;font-weight:700}
+  .theme{border:1px solid var(--line);background:var(--paper);color:var(--ink);width:36px;height:36px;border-radius:50%;cursor:pointer;font-size:15px;display:grid;place-items:center;box-shadow:var(--shadow)}
+  h1{margin:14px 0 6px;font-size:clamp(30px,7vw,50px);line-height:1.05;letter-spacing:-.035em;font-weight:800}
+  h1 em{font-style:normal;color:var(--accent)}
+  .lede{margin:0 0 16px;color:var(--muted);font-size:14px;max-width:58ch}
+  .marquee{display:flex;gap:8px;overflow-x:auto;padding:0 0 4px;margin:0 0 18px;scrollbar-width:none}
+  .marquee::-webkit-scrollbar{display:none}
+  .pill{flex:none;font-size:12px;font-weight:700;border:1px solid var(--line-2);border-radius:99px;padding:6px 11px;color:var(--muted);background:var(--paper)}
+  .pill b{color:var(--accent)}
+
+  .tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;position:sticky;top:0;z-index:20;padding:9px 0 10px;background:linear-gradient(180deg,var(--bg) 64%,rgba(0,0,0,0));margin:0 0 16px}
+  .tab{appearance:none;border:1px solid var(--line);background:var(--paper);color:var(--muted);border-radius:12px;padding:10px 8px;cursor:pointer;text-align:left;font-family:var(--sans);font-size:13px;font-weight:700;line-height:1.25;min-width:0;transition:.16s}
+  .tab .n{display:block;font-family:var(--mono);font-size:10px;letter-spacing:.08em;margin-bottom:3px;color:var(--muted)}
+  .tab[aria-selected="true"]{background:var(--ink);border-color:var(--ink);color:var(--bg);box-shadow:var(--shadow)}
+  .tab[aria-selected="true"] .n{color:var(--bg);opacity:.6}
+  .tab:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  @media (max-width:420px){ .tab{font-size:12px;padding:9px 6px} }
+
+  .panel{display:none}
+  .panel.active{display:block;animation:in .2s ease-out}
+  @keyframes in{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+  @media (prefers-reduced-motion:reduce){ .panel.active{animation:none} }
+  .grid{display:grid;grid-template-columns:1fr;gap:14px}
+  @media (min-width:920px){ .grid{grid-template-columns:390px minmax(0,1fr);gap:20px;align-items:start} }
+
+  .card{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:18px;box-shadow:var(--shadow)}
+  @media (min-width:760px){ .card{padding:20px} }
+  .card-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+  .card-head h2{margin:0;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+  .ghost{border:1px solid var(--line);background:transparent;color:var(--muted);font-family:var(--sans);font-size:12px;font-weight:600;padding:6px 10px;border-radius:8px;cursor:pointer}
+  .ghost:hover{color:var(--ink);border-color:var(--line-2)}
+
+  .field{margin-bottom:13px}
+  .field:last-child{margin-bottom:0}
+  label{display:block;font-size:13px;font-weight:700;margin-bottom:5px}
+  label .opt{font-weight:500;color:var(--muted);font-size:11.5px}
+  .hint{margin:5px 0 0;font-size:11.5px;color:var(--muted);line-height:1.45}
+  input[type=text],input[type=number],select,textarea{
+    width:100%;min-width:0;appearance:none;background:var(--bg);border:1px solid var(--line-2);border-radius:10px;
+    color:var(--ink);font-family:var(--sans);font-size:16px;font-weight:600;padding:10px 12px;line-height:1.35;
+  }
+  textarea{font-family:var(--sans);font-weight:500;font-size:15px;min-height:76px;resize:vertical}
+  select{background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);background-position:calc(100% - 18px) 50%,calc(100% - 13px) 50%;background-size:5px 5px,5px 5px;background-repeat:no-repeat;padding-right:32px;font-weight:600}
+  input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .unit{position:relative}
+  .unit input{padding-right:34px;font-family:var(--mono);font-weight:600}
+  .unit .suffix{position:absolute;right:12px;top:50%;transform:translateY(-50%);font-size:12px;color:var(--muted);pointer-events:none}
+
+  .genbar{display:flex;gap:8px;margin-top:16px}
+  .btn{
+    flex:1;appearance:none;border:1px solid var(--ink);background:var(--ink);color:var(--bg);
+    font-family:var(--sans);font-size:14px;font-weight:800;padding:13px 14px;border-radius:11px;cursor:pointer;
+    display:inline-flex;align-items:center;justify-content:center;gap:7px;transition:transform .12s,opacity .12s;
+  }
+  .btn:active{transform:scale(.99)}
+  .btn.alt{background:transparent;color:var(--ink);border-color:var(--line-2);flex:0 0 auto;padding:13px 14px}
+  .btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+  /* ── output ── */
+  .out{display:grid;gap:12px}
+  .out-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:2px;flex-wrap:wrap}
+  .out-title{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+  .count{font-family:var(--mono);font-size:11px;color:var(--muted)}
+  .block{background:var(--paper);border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:var(--shadow)}
+  .block-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;border-bottom:1px solid var(--line);background:var(--paper-2)}
+  .block-head h3{margin:0;font-size:12px;font-weight:800;letter-spacing:.03em;color:var(--ink)}
+  .block-head .tools{display:flex;align-items:center;gap:6px}
+  .copy{
+    appearance:none;border:1px solid var(--line-2);background:var(--paper);color:var(--ink);
+    font-family:var(--sans);font-size:11.5px;font-weight:700;padding:5px 9px;border-radius:7px;cursor:pointer;white-space:nowrap;
+  }
+  .copy:hover{border-color:var(--accent);color:var(--accent)}
+  .copy:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .block-body{padding:14px}
+  .post{white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere;margin:0;font-family:var(--sans);font-size:14.5px;line-height:1.68;user-select:text}
+  .post.mono{font-family:var(--mono);font-size:13px;line-height:1.75}
+  .title-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+  .title-list li{display:flex;align-items:flex-start;gap:8px;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+  .title-list .t{flex:1;min-width:0;font-weight:700;font-size:14px;word-break:keep-all;overflow-wrap:anywhere;user-select:text}
+  .title-list .len{font-family:var(--mono);font-size:10.5px;color:var(--muted);white-space:nowrap;padding-top:2px}
+  .title-list .copy{flex:none}
+  .tags{display:flex;flex-wrap:wrap;gap:6px}
+  .tagx{font-size:12.5px;font-weight:600;color:var(--teal);background:var(--teal-soft);border:1px solid transparent;border-radius:99px;padding:5px 10px;cursor:pointer;user-select:text}
+  .tagx:hover{border-color:var(--teal)}
+  .meta-chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+  .chip2{font-size:11.5px;font-weight:700;padding:4px 8px;border-radius:6px;background:var(--paper-2);color:var(--ink)}
+  .notes{border:1px solid var(--line);border-radius:14px;background:var(--paper);padding:14px;box-shadow:var(--shadow)}
+  .notes h3{margin:0 0 8px;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+  .notes ul{margin:0;padding-left:17px;font-size:13px;line-height:1.6}
+  .notes li{margin:3px 0}
+  .notes b{font-weight:700}
+  .notes.warn{border-left:3px solid var(--accent);border-radius:0 14px 14px 0}
+  .warnline{font-size:12.5px;color:var(--muted);margin:8px 0 0}
+
+  .out-empty{border:1px dashed var(--line-2);border-radius:14px;padding:28px 18px;text-align:center;color:var(--muted);font-size:13.5px;background:var(--paper)}
+  .out-empty b{display:block;color:var(--ink);font-size:15px;margin-bottom:4px}
+
+  .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translate(-50%,12px);background:var(--ink);color:var(--bg);font-size:13px;font-weight:700;padding:10px 16px;border-radius:99px;opacity:0;pointer-events:none;transition:.2s;z-index:60;max-width:calc(100vw - 32px);text-align:center}
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+
+  /* 복사가 막힌 화면(일부 앱 웹뷰)에서 직접 선택·복사하는 시트 */
+  .sheet{position:fixed;inset:0;background:rgba(0,0,0,.52);display:none;align-items:flex-end;z-index:80;padding:16px 16px calc(16px + env(safe-area-inset-bottom))}
+  .sheet.show{display:flex}
+  .sheet-inner{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:14px;width:100%;max-width:560px;margin:0 auto;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+  .sheet h4{margin:0 0 4px;font-size:14px}
+  .sheet p{margin:0 0 9px;font-size:12px;color:var(--muted)}
+  .sheet textarea{width:100%;min-height:132px;font-size:14px;line-height:1.55;background:var(--bg)}
+  .sheet .row{display:flex;gap:8px;margin-top:9px}
+  .sheet .row .btn{flex:1;padding:12px}
+
+  details.tips{margin-top:14px;border:1px solid var(--line);border-radius:var(--r);background:var(--paper);overflow:hidden}
+  details.tips summary{cursor:pointer;padding:13px 18px;font-size:13px;font-weight:700;list-style:none;display:flex;justify-content:space-between;align-items:center}
+  details.tips summary::-webkit-details-marker{display:none}
+  details.tips summary::after{content:"＋";font-family:var(--mono);color:var(--muted)}
+  details.tips[open] summary::after{content:"－"}
+  details.tips .body{padding:0 18px 16px;font-size:13px;color:var(--muted);line-height:1.65}
+  details.tips .body ul{margin:0;padding-left:17px}
+  details.tips .body b{color:var(--ink)}
+
+  footer{margin:24px 0 0;padding-top:14px;border-top:1px solid var(--line);font-size:11.5px;color:var(--muted);line-height:1.6}
+  footer b{color:var(--ink)}
+</style>
+
+  /* ---- Janice Studio hub nav (added for GitHub Pages) ---- */
+  .studio-nav{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px;margin:0 0 16px;padding:9px 13px;border:1px solid var(--line,#ddd5ca);border-radius:12px;background:var(--surface,var(--paper,#fff));font-family:var(--sans,system-ui,sans-serif);font-size:12.5px;font-weight:400;line-height:1.4;text-align:left}
+  .studio-nav a{color:var(--muted,#6c655e);text-decoration:none;border-bottom:1px solid transparent;padding-bottom:1px;white-space:nowrap}
+  .studio-nav a:hover,.studio-nav a:focus-visible{color:var(--accent,#d95d1e);border-bottom-color:var(--accent,#d95d1e)}
+  .studio-nav .home{color:var(--ink,#1e1b18);font-weight:700}
+  .studio-nav .links{display:flex;flex-wrap:wrap;gap:6px 14px}
+  footer.studio-foot{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:baseline;justify-content:space-between;margin:25px 0 4px;padding-top:14px;border-top:1px solid var(--line,#ddd5ca);font-family:var(--sans,system-ui,sans-serif);font-size:12px;color:var(--muted,#6c655e);text-align:left}
+  footer.studio-foot a{color:inherit;text-decoration:none;border-bottom:1px solid transparent;padding-bottom:1px}
+  footer.studio-foot a:hover,footer.studio-foot a:focus-visible{color:var(--accent,#d95d1e);border-bottom-color:var(--accent,#d95d1e)}
+  footer.studio-foot .links{display:flex;flex-wrap:wrap;gap:6px 14px}
+  @media (max-width:520px){.studio-nav{font-size:11.5px;padding:8px 11px}.studio-nav .links{gap:4px 11px}footer.studio-foot{font-size:11.5px}}
+</head>
+<body>
+<div class="wrap">
+    <nav class="studio-nav" aria-label="Janice Studio">
+    <a class="home" href="../">&larr; Janice Studio 홈</a>
+    <span class="links">
+      <a href="https://payhip.com/JaniceStudio" target="_blank" rel="noopener">스토어</a>
+      <a href="https://payhip.com/b/9eBY5" target="_blank" rel="noopener">컬러링북 3종 번들 $9.99</a>
+      <a href="https://payhip.com/b/TB6Q3" target="_blank" rel="noopener">Learn Hangul $6.99</a>
+    </span>
+  </nav>
+
+  <header>
+    <div class="top">
+      <div class="brand"><span class="chip">COPY</span> seller copy studio</div>
+      <button class="theme" id="themeBtn" type="button" aria-label="라이트·다크 모드 전환">◐</button>
+    </div>
+    <h1>팔리는 글, <em>3초</em> 만에.</h1>
+    <p class="lede">사진은 찍었는데 글쓰기가 막막할 때. 물건 정보만 넣으면 제목·본문·해시태그를 만들어 드립니다. 붙여넣고 바로 올리세요.</p>
+    <div class="marquee" aria-hidden="true">
+      <span class="pill"><b>당근</b> 중고판매글</span>
+      <span class="pill"><b>블로그</b> 내돈내산 후기</span>
+      <span class="pill"><b>인스타</b> 캡션·해시태그</span>
+      <span class="pill"><b>스레드</b> 3연속 글</span>
+      <span class="pill">복사 한 번</span>
+    </div>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="생성기 종류">
+    <button class="tab" id="tab-resale" role="tab" aria-selected="true" aria-controls="panel-resale" data-tab="resale" type="button"><span class="n">01</span>중고<wbr>판매글</button>
+    <button class="tab" id="tab-review" role="tab" aria-selected="false" aria-controls="panel-review" data-tab="review" type="button"><span class="n">02</span>블로그<wbr>후기 뼈대</button>
+    <button class="tab" id="tab-social" role="tab" aria-selected="false" aria-controls="panel-social" data-tab="social" type="button"><span class="n">03</span>SNS<wbr>홍보글</button>
+  </nav>
+
+  <main>
+  <!-- ══════════ 01 중고판매글 ══════════ -->
+  <section class="panel active" id="panel-resale" role="tabpanel" aria-labelledby="tab-resale">
+    <div class="grid">
+      <form class="card" id="resale-form" autocomplete="off" novalidate>
+        <div class="card-head"><h2>물건 정보</h2><button class="ghost" type="button" data-reset="resale">초기화</button></div>
+
+        <div class="field">
+          <label for="r-name">물품명</label>
+          <input type="text" id="r-name" maxlength="40" placeholder="예: 아이폰 13 128GB 화이트" value="아이폰 13 128GB" />
+        </div>
+
+        <div class="row2">
+          <div class="field">
+            <label for="r-cat">카테고리</label>
+            <select id="r-cat">
+              <option value="digital">디지털·가전</option>
+              <option value="furniture">가구·인테리어</option>
+              <option value="fashion">의류·잡화</option>
+              <option value="book">도서·음반</option>
+              <option value="baby" selected>유아·아동</option>
+              <option value="sports">스포츠·레저</option>
+              <option value="beauty">뷰티</option>
+              <option value="etc">기타</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="r-when">구매 시기</label>
+            <select id="r-when">
+              <option value="m1">1개월 이내</option>
+              <option value="m6">3~6개월</option>
+              <option value="y1" selected>1년 전</option>
+              <option value="y2">2년 전</option>
+              <option value="y3">3년 이상</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="row2">
+          <div class="field">
+            <label for="r-cond">상태</label>
+            <select id="r-cond">
+              <option value="new">미개봉</option>
+              <option value="great" selected>사용감 거의 없음</option>
+              <option value="good">사용감 있음</option>
+              <option value="bad">하자 있음</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="r-price">희망가</label>
+            <div class="unit"><input type="text" id="r-price" data-money inputmode="numeric" value="450,000" /><span class="suffix">원</span></div>
+          </div>
+        </div>
+
+        <div class="row2">
+          <div class="field">
+            <label for="r-nego">네고</label>
+            <select id="r-nego">
+              <option value="yes" selected>가능</option>
+              <option value="small">약간만</option>
+              <option value="no">불가</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="r-trade">거래 방식</label>
+            <select id="r-trade">
+              <option value="direct" selected>직거래</option>
+              <option value="ship">택배</option>
+              <option value="both">둘 다</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="row2">
+          <div class="field">
+            <label for="r-area">거래 지역 <span class="opt">선택</span></label>
+            <input type="text" id="r-area" maxlength="24" placeholder="예: 서초구 양재역" value="서초구 양재역" />
+          </div>
+          <div class="field">
+            <label for="r-why">판매 이유 <span class="opt">선택</span></label>
+            <select id="r-why">
+              <option value="none" selected>밝히지 않음</option>
+              <option value="upgrade">업그레이드</option>
+              <option value="move">이사·정리</option>
+              <option value="unused">안 쓰게 됨</option>
+              <option value="gift">선물 중복</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="r-note">추가 정보 <span class="opt">선택</span></label>
+          <textarea id="r-note" maxlength="200" placeholder="구성품, 사용감, 하자 등을 적으면 본문에 자연스럽게 들어갑니다.">박스·케이블 포함, 배터리 성능 89%</textarea>
+        </div>
+
+        <div class="genbar">
+          <button class="btn" type="button" id="r-go">글 만들기</button>
+          <button class="btn alt" type="button" id="r-again" title="같은 정보로 다른 표현">다시 쓰기</button>
+        </div>
+      </form>
+
+      <div class="out" id="r-out" aria-live="polite">
+        <div class="out-head">
+          <span class="out-title">생성 결과</span>
+          <span class="count" id="r-count"></span>
+        </div>
+        <div class="block">
+          <div class="block-head"><h3>제목 후보 3개</h3><div class="tools"><button class="copy" type="button" data-copy="r-titles">전체 복사</button></div></div>
+          <div class="block-body"><ul class="title-list" id="r-titles"></ul></div>
+        </div>
+        <div class="block">
+          <div class="block-head"><h3>본문</h3><div class="tools"><button class="copy" type="button" data-copy="r-body">복사</button></div></div>
+          <div class="block-body"><p class="post" id="r-body"></p></div>
+        </div>
+        <div class="block">
+          <div class="block-head"><h3>해시태그</h3><div class="tools"><button class="copy" type="button" data-copy="r-tags">복사</button></div></div>
+          <div class="block-body"><div class="tags" id="r-tags"></div></div>
+        </div>
+        <div class="notes warn" id="r-tip">
+          <h3>올리기 전 30초 점검</h3>
+          <ul>
+            <li><b>첫 두 줄</b>에 상태와 가격이 보여야 채팅이 옵니다.</li>
+            <li>사진은 <b>3장 이상</b>(전체·라벨·하자 부위). 하자는 숨기지 말고 미리 적는 편이 분쟁이 없습니다.</li>
+            <li>가격은 같은 모델 <b>최근 거래가</b>보다 5~10% 낮게 시작하면 문의가 빨라집니다.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════ 02 블로그 후기 ══════════ -->
+  <section class="panel" id="panel-review" role="tabpanel" aria-labelledby="tab-review" hidden>
+    <div class="grid">
+      <form class="card" id="review-form" autocomplete="off" novalidate>
+        <div class="card-head"><h2>후기 정보</h2><button class="ghost" type="button" data-reset="review">초기화</button></div>
+
+        <div class="row2">
+          <div class="field">
+            <label for="v-kind">후기 유형</label>
+            <select id="v-kind">
+              <option value="own" selected>내돈내산</option>
+              <option value="sponsor">체험단·협찬</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="v-cat">분야</label>
+            <select id="v-cat">
+              <option value="beauty" selected>뷰티</option>
+              <option value="food">맛집·카페</option>
+              <option value="travel">여행·숙소</option>
+              <option value="living">생활용품</option>
+              <option value="app">앱·서비스</option>
+              <option value="book">도서·강의</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="v-name">제품·서비스명</label>
+          <input type="text" id="v-name" maxlength="40" placeholder="예: 무선 청소기 A1" value="무선 청소기 A1" />
+        </div>
+
+        <div class="row2">
+          <div class="field">
+            <label for="v-use">사용 기간</label>
+            <select id="v-use">
+              <option value="w1">1주</option>
+              <option value="m1" selected>1개월</option>
+              <option value="m3">3개월</option>
+              <option value="m6">6개월 이상</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="v-price">구매가 <span class="opt">선택</span></label>
+            <div class="unit"><input type="text" id="v-price" data-money inputmode="numeric" value="189,000" /><span class="suffix">원</span></div>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="v-score">만족도</label>
+          <select id="v-score">
+            <option value="5" selected>★★★★★ 아주 만족</option>
+            <option value="4">★★★★☆ 만족</option>
+            <option value="3">★★★☆☆ 보통</option>
+            <option value="2">★★☆☆☆ 아쉬움</option>
+            <option value="1">★☆☆☆☆ 실망</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="v-good">좋았던 점 <span class="opt">콤마로 구분</span></label>
+          <textarea id="v-good" maxlength="160">가볍다, 소음이 작다, 머리카락 엉킴이 없다</textarea>
+        </div>
+        <div class="field">
+          <label for="v-bad">아쉬웠던 점 <span class="opt">콤마로 구분</span></label>
+          <textarea id="v-bad" maxlength="160">배터리 20분, 먼지통이 작다</textarea>
+        </div>
+        <div class="field">
+          <label for="v-who">추천 대상 <span class="opt">선택</span></label>
+          <input type="text" id="v-who" maxlength="50" placeholder="예: 원룸 사는 1인 가구" value="원룸에 사는 1인 가구" />
+        </div>
+        <div class="field">
+          <label for="v-key">핵심 키워드 <span class="opt">선택</span></label>
+          <input type="text" id="v-key" maxlength="60" placeholder="예: 무선청소기 추천, 가성비" value="무선청소기 추천, 가성비" />
+        </div>
+
+        <div class="genbar">
+          <button class="btn" type="button" id="v-go">뼈대 만들기</button>
+          <button class="btn alt" type="button" id="v-again">다시 쓰기</button>
+        </div>
+      </form>
+
+      <div class="out" id="v-out" aria-live="polite">
+        <div class="out-head">
+          <span class="out-title">생성 결과</span>
+          <span class="count" id="v-count"></span>
+        </div>
+        <div class="block" id="v-disclosure-block">
+          <div class="block-head"><h3>대가성 고지 문구 <span style="font-weight:600;color:var(--muted)">· 맨 위 또는 맨 아래</span></h3><div class="tools"><button class="copy" type="button" data-copy="v-disclosure">복사</button></div></div>
+          <div class="block-body"><p class="post" id="v-disclosure" style="font-size:13.5px"></p></div>
+        </div>
+        <div class="block">
+          <div class="block-head"><h3>제목 후보 3개</h3><div class="tools"><button class="copy" type="button" data-copy="v-titles">전체 복사</button></div></div>
+          <div class="block-body"><ul class="title-list" id="v-titles"></ul></div>
+        </div>
+        <div class="block">
+          <div class="block-head"><h3>본문 뼈대 <span style="font-weight:600;color:var(--muted)">· [ ] 안은 채워 넣기</span></h3><div class="tools"><button class="copy" type="button" data-copy="v-body">복사</button><button class="copy" type="button" data-copy-html="v-body">HTML</button></div></div>
+          <div class="block-body"><p class="post" id="v-body"></p></div>
+        </div>
+        <div class="block">
+          <div class="block-head"><h3>태그</h3><div class="tools"><button class="copy" type="button" data-copy="v-tags">복사</button></div></div>
+          <div class="block-body"><div class="tags" id="v-tags"></div></div>
+        </div>
+        <div class="notes" id="v-tip">
+          <h3>검색 유입을 만드는 3가지</h3>
+          <ul>
+            <li>제목과 <b>첫 100자</b>에 핵심 키워드를 한 번씩. 억지 반복은 역효과입니다.</li>
+            <li>소제목(H2) 3개 이상, 사진마다 <b>alt 텍스트</b>에 제품명.</li>
+            <li>가격·스펙은 <b>표</b>로. 표가 있는 글은 체류 시간이 길어집니다.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════ 03 SNS 홍보글 ══════════ -->
+  <section class="panel" id="panel-social" role="tabpanel" aria-labelledby="tab-social" hidden>
+    <div class="grid">
+      <form class="card" id="social-form" autocomplete="off" novalidate>
+        <div class="card-head"><h2>홍보 정보</h2><button class="ghost" type="button" data-reset="social">초기화</button></div>
+
+        <div class="row2">
+          <div class="field">
+            <label for="s-target">홍보 대상</label>
+            <select id="s-target">
+              <option value="item" selected>내 물건·중고</option>
+              <option value="service">내 서비스·재능</option>
+              <option value="post">블로그 글</option>
+              <option value="account">인스타 계정</option>
+              <option value="event">행사·모임</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="s-tone">말투</label>
+            <select id="s-tone">
+              <option value="friendly" selected>친근하게</option>
+              <option value="expert">전문적으로</option>
+              <option value="fun">유머러스</option>
+              <option value="calm">감성적으로</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="s-name">이름·제목</label>
+          <input type="text" id="s-name" maxlength="40" placeholder="예: 아이폰 13 128GB" value="아이폰 13 128GB" />
+        </div>
+
+        <div class="field">
+          <label for="s-point">핵심 포인트 <span class="opt">콤마로 구분</span></label>
+          <textarea id="s-point" maxlength="160">배터리 89%, 박스 풀구성, 당일 직거래</textarea>
+        </div>
+
+        <div class="row2">
+          <div class="field">
+            <label for="s-who">타깃 <span class="opt">선택</span></label>
+            <input type="text" id="s-who" maxlength="40" placeholder="예: 20대 직장인" value="20대 직장인" />
+          </div>
+          <div class="field">
+            <label for="s-cta">행동 유도</label>
+            <select id="s-cta">
+              <option value="dm" selected>DM 주세요</option>
+              <option value="link">프로필 링크</option>
+              <option value="comment">댓글 남겨주세요</option>
+              <option value="save">저장해두세요</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="s-topic">해시태그 주제 <span class="opt">선택</span></label>
+          <input type="text" id="s-topic" maxlength="60" placeholder="예: 중고거래, 아이폰" value="중고거래, 아이폰" />
+        </div>
+
+        <div class="genbar">
+          <button class="btn" type="button" id="s-go">홍보글 만들기</button>
+          <button class="btn alt" type="button" id="s-again">다시 쓰기</button>
+        </div>
+      </form>
+
+      <div class="out" id="s-out" aria-live="polite">
+        <div class="out-head">
+          <span class="out-title">생성 결과</span>
+          <span class="count" id="s-count"></span>
+        </div>
+        <div class="block">
+          <div class="block-head"><h3>인스타 캡션 <span style="font-weight:600;color:var(--muted)">· 2,200자</span></h3><div class="tools"><button class="copy" type="button" data-copy="s-caption">복사</button></div></div>
+          <div class="block-body"><p class="post" id="s-caption"></p></div>
+        </div>
+        <div class="block">
+          <div class="block-head"><h3>스레드 3연속</h3><div class="tools"><button class="copy" type="button" data-copy="s-thread">전체 복사</button></div></div>
+          <div class="block-body"><p class="post" id="s-thread"></p></div>
+        </div>
+        <div class="block">
+          <div class="block-head"><h3>해시태그 20개</h3><div class="tools"><button class="copy" type="button" data-copy="s-tags">복사</button></div></div>
+          <div class="block-body"><div class="tags" id="s-tags"></div></div>
+        </div>
+        <div class="block">
+          <div class="block-head"><h3>릴스·카드뉴스 아이디어</h3><div class="tools"><button class="copy" type="button" data-copy="s-ideas">복사</button></div></div>
+          <div class="block-body"><p class="post" id="s-ideas"></p></div>
+        </div>
+        <div class="notes" id="s-tip">
+          <h3>노출을 올리는 순서</h3>
+          <ul>
+            <li>첫 줄은 <b>결과·숫자</b>로. "팝니다"보다 "배터리 89% · 45만원"이 멈춰 세웁니다.</li>
+            <li>해시태그는 <b>큰 태그 5 + 중간 8 + 동네·취미 7</b>처럼 섞어야 상위에 걸립니다.</li>
+            <li>인스타는 첫 댓글에 태그를 몰아넣고, 본문에는 5개 이하만.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+  </main>
+
+  <footer>
+    <p><b>판매글 스튜디오</b> · 입력한 정보를 문장 템플릿과 조합해 초안을 만드는 도구입니다. 올리기 전 사실관계(상태·가격·구성)를 한 번 확인하세요. 허위·과장 표기는 플랫폼 제재 대상입니다.</p>
+    <p>체험단·협찬 글에는 공정위 추천보증 심사지침에 따라 경제적 대가를 받았음을 밝혀야 합니다. 생성된 고지 문구를 그대로 사용하세요.</p>
+  </footer>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+  <div class="sheet-inner">
+    <h4 id="sheetTitle">길게 눌러 복사하세요</h4>
+    <p>이 화면에서는 자동 복사가 막혀 있어요. 아래 글자를 길게 누른 뒤 <b>전체 선택 → 복사</b>를 눌러 주세요.</p>
+    <textarea id="sheetText" readonly></textarea>
+    <div class="row">
+      <button class="btn" type="button" id="sheetSelect">전체 선택</button>
+      <button class="btn alt" type="button" id="sheetClose">닫기</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/*CORE_START*/
+/* ─────────────────────────────────────────────────────────────
+   생성 엔진 (DOM과 분리) — 시드 기반 결정적 조합
+   ───────────────────────────────────────────────────────────── */
+function mulberry32(a){
+  return function(){
+    a |= 0; a = a + 0x6D2B79F5 | 0;
+    var t = Math.imul(a ^ a >>> 15, 1 | a);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+function hashStr(s){
+  var h = 2166136261;
+  for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return h >>> 0;
+}
+function pick(arr, rnd){ return arr[Math.floor(rnd() * arr.length) % arr.length]; }
+function commas(n){
+  var s = String(Math.round(n));
+  return s.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+}
+function splitList(s){
+  return String(s || '').split(/[,·、\n\/]+/).map(function(x){ return x.trim(); }).filter(Boolean);
+}
+function hashTag(word){
+  return '#' + String(word).replace(/\s+/g, '').replace(/[^\w가-힣]/g, '');
+}
+function uniq(arr){
+  var seen = {}, out = [];
+  arr.forEach(function(x){ if (x && !seen[x]) { seen[x] = 1; out.push(x); } });
+  return out;
+}
+
+var WHEN = { m1:'1개월 이내', m6:'3~6개월', y1:'1년 전', y2:'2년 전', y3:'3년 이상' };
+var COND = { new:'미개봉', great:'사용감 거의 없음', good:'사용감 있음', bad:'하자 있음' };
+var NEGO = { yes:'네고 가능', small:'소폭 네고 가능', no:'네고 없이' };
+var TRADE = { direct:'직거래', ship:'택배', both:'직거래·택배 모두' };
+
+var CAT_TAGS = {
+  digital:['중고가전','전자기기','디지털기기','가전제품'],
+  furniture:['중고가구','원룸가구','인테리어','가구정리'],
+  fashion:['중고의류','패션아이템','빈티지','옷장정리'],
+  book:['중고책','도서','책추천','전집'],
+  baby:['유아용품','육아템','아기용품','출산선물'],
+  sports:['운동용품','헬스','캠핑','레저'],
+  beauty:['화장품','스킨케어','뷰티템','선물용'],
+  etc:['중고거래','생활용품','정리','나눔']
+};
+var COND_TAG = { new:'미개봉', great:'상태좋음', good:'사용감있음', bad:'하자있음' };
+var AREA_TAG = function(area){
+  if (!area) return [];
+  var t = [];
+  var short = area.replace(/\s/g, '');
+  t.push(hashTag(short));
+  if (/역$/.test(short)) t.push(hashTag(short.replace(/역$/, '') + '역'));
+  return t;
+};
+
+var BODY_OPEN = [
+  '안녕하세요, {name} 판매합니다.',
+  '{name} 내놓습니다. 사진처럼 깔끔하게 쓰던 물건이에요.',
+  '정리하면서 {name} 판매 글 올립니다.',
+  '{name} 필요하신 분 계실까요?'
+];
+var BODY_STATE_NEW = [
+  '받자마자 뜯지도 않은 미개봉 상태입니다.',
+  '선물로 받았는데 이미 같은 게 있어서 그대로 보관만 했습니다.',
+  '개봉하지 않아 박스 포장 그대로입니다.'
+];
+var BODY_STATE_GREAT = [
+  '몇 번 쓰지 않아 사용감이 거의 없습니다.',
+  '생활기스 없이 깨끗하게 사용했습니다.',
+  '케이스에 넣어 보관해서 상태 좋습니다.'
+];
+var BODY_STATE_GOOD = [
+  '사용감은 있지만 작동에는 전혀 문제 없습니다.',
+  '눈에 보이는 생활기스가 조금 있습니다. 사진 참고해 주세요.',
+  '오래 썼지만 기능은 모두 정상입니다.'
+];
+var BODY_STATE_BAD = [
+  '하자 있는 부분이 있어 저렴하게 올립니다. 사진에 표시해 두었어요.',
+  '외관 하자가 있어 가격 낮췄습니다. 기능은 정상 동작합니다.'
+];
+var BODY_WHY = {
+  upgrade:'더 큰 걸로 바꾸면서 정리하게 됐습니다.',
+  move:'이사 준비로 급하게 정리하고 있습니다.',
+  unused:'요즘은 안 쓰게 되어 필요하신 분께 넘기려고 합니다.',
+  gift:'선물이 겹쳐서 새것처럼 보관만 했습니다.',
+  none:''
+};
+var BODY_CLOSE = [
+  '궁금한 점은 편하게 채팅 주세요. 확인하는 대로 바로 답변드립니다.',
+  '사진 더 필요하시면 보내드릴게요. 채팅 주세요.',
+  '조건 맞으면 바로 거래 가능합니다. 문의 주세요.',
+  '급하게 파는 물건은 아니라서, 좋은 분께 넘기고 싶습니다.'
+];
+
+function titleCandidates(i, rnd){
+  var name = i.name || '물품';
+  var cond = COND[i.cond] || '';
+  var price = i.price ? commas(i.price) + '원' : '가격 문의';
+  var nego = i.nego === 'no' ? '네고 불가' : '네고 가능';
+  var set = [
+    { t: '[' + cond + '] ' + name + ' ' + price, note: '상태+가격형' },
+    { t: name + ' 팝니다 | ' + (WHEN[i.when] || '') + ' 구매 · ' + cond, note: '정보형' },
+    { t: name + ' ' + price + ' (' + nego + ')', note: '검색형' },
+    { t: cond + ' ' + name + ', ' + (i.area ? i.area + ' 직거래' : '직거래 가능'), note: '지역형' },
+    { t: name + ' 급처합니다 | ' + price, note: '급처형' }
+  ];
+  /* 시드에 따라 앞 3개를 섞되, 첫 번째는 항상 정보가 보이게 */
+  var rest = set.slice(1);
+  for (var k = rest.length - 1; k > 0; k--) {
+    var j = Math.floor(rnd() * (k + 1));
+    var tmp = rest[k]; rest[k] = rest[j]; rest[j] = tmp;
+  }
+  return [set[0]].concat(rest.slice(0, 2));
+}
+
+function resaleBody(i, rnd){
+  var name = i.name || '물품';
+  var lines = [];
+  lines.push(pick(BODY_OPEN, rnd).replace('{name}', name));
+  lines.push('');
+  var st = i.cond;
+  var statePool = st === 'new' ? BODY_STATE_NEW : st === 'great' ? BODY_STATE_GREAT : st === 'good' ? BODY_STATE_GOOD : BODY_STATE_BAD;
+  lines.push(pick(statePool, rnd));
+  var why = BODY_WHY[i.why] || '';
+  if (why) lines.push(why);
+  if (i.note) lines.push(String(i.note).trim().replace(/\s*\.\s*$/, '') + '.');
+  lines.push('');
+  lines.push('· 구매 시기: ' + (WHEN[i.when] || '문의'));
+  lines.push('· 상태: ' + (COND[i.cond] || '문의'));
+  lines.push('· 가격: ' + (i.price ? commas(i.price) + '원' : '문의') + ' (' + (NEGO[i.nego] || '') + ')');
+  lines.push('· 거래: ' + (TRADE[i.trade] || '직거래') + (i.area ? ' · ' + i.area : ''));
+  lines.push('');
+  lines.push(pick(BODY_CLOSE, rnd));
+  return lines.join('\n');
+}
+
+function resaleTags(i){
+  var nameTags = String(i.name || '').split(/[\s\/]+/)
+    .filter(function(w){ return w.length > 1 && !/^\d+$/.test(w); })
+    .slice(0, 3).map(hashTag);
+  var catTags = (CAT_TAGS[i.cat] || CAT_TAGS.etc).map(hashTag);
+  var tags = []
+    .concat(nameTags)
+    .concat(catTags)
+    .concat(AREA_TAG(i.area))
+    .concat([hashTag('중고거래'), hashTag('당근마켓'), hashTag(COND_TAG[i.cond] || ''), hashTag(i.nego === 'no' ? '네고불가' : '네고가능')]);
+  return uniq(tags).filter(function(t){ return t && t.length > 1; }).slice(0, 12);
+}
+
+function buildResale(input, seed){
+  var rnd = mulberry32((hashStr(JSON.stringify(input)) ^ (seed || 0)) >>> 0);
+  return {
+    titles: titleCandidates(input, rnd),
+    body: resaleBody(input, rnd),
+    tags: resaleTags(input),
+    tip: input.cond === 'bad' ? '하자 부위를 첫 사진에 넣고, 본문에도 위치·정도를 적어 두면 환불 분쟁을 줄일 수 있습니다.' : ''
+  };
+}
+
+/* ── 블로그 후기 ── */
+var SCORE_WORD = { '5':'아주 만족스러운', '4':'만족스러운', '3':'무난한', '2':'조금 아쉬운', '1':'기대에 못 미친' };
+var CAT_LABEL = { beauty:'뷰티', food:'맛집·카페', travel:'여행·숙소', living:'생활용품', app:'앱·서비스', book:'도서·강의' };
+var USE_LABEL = { w1:'1주일', m1:'한 달', m3:'3개월', m6:'6개월' };
+
+function reviewTitles(i, rnd){
+  var name = i.name || '제품';
+  var use = USE_LABEL[i.use] || '한 달';
+  var kw = splitList(i.key)[0] || '';
+  var seoTitle = (kw && kw.replace(/\s/g,'') !== name.replace(/\s/g,''))
+    ? kw + ' 고르는 기준 3가지 · ' + name
+    : name + ' 고르는 기준 3가지 · 구매 전 확인사항';
+  var pool = [
+    { t: name + ' 솔직 후기 | ' + use + ' 써보고 남은 장단점', note: '후기형' },
+    { t: name + ', 살까 말까? ' + use + ' 사용 후 정리했습니다', note: '고민형' },
+    { t: seoTitle, note: 'SEO형' },
+    { t: name + ' 가격·장단점·추천 대상 한 번에 정리', note: '정보형' },
+    { t: use + ' 써본 ' + name + ' 후기 (아쉬운 점도 있습니다)', note: '솔직형' }
+  ];
+  var rest = pool.slice(1);
+  for (var k = rest.length - 1; k > 0; k--) {
+    var j = Math.floor(rnd() * (k + 1)); var t = rest[k]; rest[k] = rest[j]; rest[j] = t;
+  }
+  return [pool[0]].concat(rest.slice(0, 2));
+}
+
+function disclosureText(i){
+  if (i.kind === 'sponsor') {
+    return '이 글은 업체로부터 제품(또는 서비스)을 제공받아 작성했습니다. 대가를 받았으나 내용은 실제 사용 경험을 바탕으로 솔직하게 썼습니다.';
+  }
+  return '이 글은 내 돈 주고 구매한 제품의 후기입니다. 업체로부터 대가를 받지 않았습니다.';
+}
+
+function reviewBody(i, rnd){
+  var name = i.name || '제품';
+  var good = splitList(i.good);
+  var bad = splitList(i.bad);
+  var use = USE_LABEL[i.use] || '한 달';
+  var score = SCORE_WORD[i.score] || '무난한';
+  var who = i.who || '이런 분';
+  var L = [];
+  L.push('## 들어가며');
+  L.push('[' + (i.kind === 'sponsor' ? '체험단으로 받은' : '직접 돈 주고 산') + ' 계기 한두 문장. 예: ' + name + '을 고민하던 차에 ' + (i.kind === 'sponsor' ? '체험 기회가 생겨' : '세일 기간에') + ' 들였습니다.]');
+  L.push('');
+  L.push('## 한눈에 보는 ' + name);
+  L.push('| 항목 | 내용 |');
+  L.push('| --- | --- |');
+  L.push('| 구매가 | ' + (i.price ? commas(i.price) + '원' : '[가격]') + ' |');
+  L.push('| 사용 기간 | ' + use + ' |');
+  L.push('| 만족도 | ' + i.score + '/5 |');
+  L.push('| 추천 대상 | ' + who + ' |');
+  L.push('');
+  L.push('## ' + use + ' 써보니 좋았던 점');
+  if (good.length) {
+    good.forEach(function(g, idx){ L.push((idx + 1) + '. **' + g + '** — [어떤 상황에서 좋았는지 구체적으로. 숫자나 장면을 넣으면 신뢰가 올라갑니다.]'); });
+  } else {
+    L.push('1. **[장점 1]** — [구체적인 상황과 비교 대상]');
+    L.push('2. **[장점 2]** — [수치·기간]');
+  }
+  L.push('');
+  L.push('## 아쉬웠던 점');
+  if (bad.length) {
+    bad.forEach(function(b, idx){ L.push('- ' + b + ' — [얼마나 불편했는지, 그래서 어떻게 썼는지]'); });
+  } else {
+    L.push('- **[아쉬운 점 1]** — [단점이 없다면 "지금까지는" 같은 조건을 붙이세요]');
+  }
+  L.push('');
+  L.push('## ' + who + '에게 추천합니다');
+  L.push('[' + who + '라면 특히 만족할 부분. 반대로 이런 분에게는 맞지 않는다는 한 줄도 넣으면 신뢰가 생깁니다.]');
+  L.push('');
+  L.push('## 총평');
+  L.push(name + '은 ' + score + ' 제품입니다. [' + use + ' 기준 가장 만족한 점 한 줄 + 아쉬운 점 한 줄 + 재구매 의사]');
+  L.push('');
+  L.push('> 이 글은 ' + (i.kind === 'sponsor' ? '업체로부터 제품을 제공받아' : '내 돈으로 구매해') + ' 작성했습니다.');
+  return L.join('\n');
+}
+
+function reviewTags(i){
+  var base = splitList(i.key).map(hashTag);
+  var nameTag = String(i.name || '').replace(/\s+/g, '');
+  return uniq(base.concat([
+    hashTag(nameTag),
+    hashTag((CAT_LABEL[i.cat] || '리뷰') + '후기'),
+    hashTag('내돈내산'), hashTag('솔직후기'), hashTag('사용후기'),
+    hashTag('제품추천'), hashTag('가성비'), hashTag('구매후기'), hashTag('리뷰'), hashTag(CAT_LABEL[i.cat] || '리뷰')
+  ])).filter(function(t){ return t && t.length > 2; }).slice(0, 12);
+}
+
+function buildReview(input, seed){
+  var rnd = mulberry32((hashStr(JSON.stringify(input)) ^ (seed || 0)) >>> 0);
+  return { titles: reviewTitles(input, rnd), body: reviewBody(input, rnd), tags: reviewTags(input), disclosure: disclosureText(input) };
+}
+
+/* ── SNS ── */
+var TONE_HOOK = {
+  friendly: ['요즘 제일 만족하는 물건 공유해요 🙌', '이거 팔려고 글 썼다가 애정 생겼어요', '필요한 분 있을까 싶어 올려봐요!'],
+  expert: ['상태와 구성 먼저 정리했습니다.', '스펙과 거래 조건만 간단히 적습니다.', '구매 판단에 필요한 정보만 남깁니다.'],
+  fun: ['이거 안 사면 후회할지도? (진심)', '집에 있던 물건이 이렇게 인기 많을 줄이야', '충동구매 반성 중인데 이건 예외입니다'],
+  calm: ['조용히 정리하다 내놓는 물건입니다.', '필요한 분께 닿으면 좋겠어요.', '오래 곁에 두었던 물건을 보내려 합니다.']
+};
+var TONE_END = {
+  friendly: ['궁금한 건 편하게 DM 주세요 :)', '사진 더 보내드릴게요, DM 주세요!'],
+  expert: ['상세 스펙과 추가 사진은 DM으로 요청해 주세요.', '거래 가능 시간은 DM에서 조율합니다.'],
+  fun: ['관심 있으면 DM 고고 🏃', '선착순 아니고 마음 맞는 분 우선입니다 ㅋㅋ'],
+  calm: ['문의는 DM으로 남겨 주세요.', '천천히 확인하고 답 드릴게요.']
+};
+var CTA_TEXT = {
+  dm:'DM 주세요', link:'프로필 링크 확인', comment:'댓글 남겨주세요', save:'저장해두세요'
+};
+
+function socialCaption(i, rnd){
+  var name = i.name || '제품';
+  var pts = splitList(i.point);
+  var tone = i.tone || 'friendly';
+  var L = [];
+  L.push(pick(TONE_HOOK[tone], rnd));
+  L.push('');
+  L.push(name + ' · ' + (pts[0] || '[핵심 포인트]'));
+  pts.slice(1).forEach(function(p){ L.push('✔ ' + p); });
+  if (i.who) L.push('');
+  if (i.who) L.push(i.who + '에게 특히 잘 맞습니다.');
+  L.push('');
+  L.push(pick(TONE_END[tone], rnd));
+  L.push('');
+  L.push(CTA_TEXT[i.cta] || 'DM 주세요');
+  return L.join('\n');
+}
+
+function socialThread(i, rnd){
+  var name = i.name || '제품';
+  var pts = splitList(i.point);
+  var tone = i.tone || 'friendly';
+  var out = [];
+  out.push('1/3  ' + pick(TONE_HOOK[tone], rnd) + ' ' + name + ' 정리했습니다.');
+  out.push('2/3  ' + (pts.length ? pts.map(function(p){ return '· ' + p; }).join('\n     ') : '· [핵심 포인트]'));
+  out.push('3/3  ' + pick(TONE_END[tone], rnd) + ' ' + (CTA_TEXT[i.cta] || 'DM 주세요') + '.');
+  return out.join('\n\n');
+}
+
+function socialTags(i){
+  var topic = splitList(i.topic).map(hashTag);
+  var nameTag = String(i.name || '').replace(/\s+/g, '');
+  var base = [
+    hashTag(nameTag), hashTag('중고거래'), hashTag('당근마켓'), hashTag('내물건팔기'), hashTag('직거래'), hashTag('동네중고'),
+    hashTag('가성비템'), hashTag('정리중'), hashTag('추천템'), hashTag('일상스타그램'), hashTag('소통해요'), hashTag('팔로우'),
+    hashTag('중고나라'), hashTag('알뜰쇼핑'), hashTag('상태좋음'), hashTag('선물추천'), hashTag('데일리'), hashTag('정보공유'), hashTag('리그램'), hashTag('맞팔')
+  ];
+  return uniq(topic.concat([hashTag(nameTag)]).concat(base)).slice(0, 20);
+}
+
+function socialIdeas(i){
+  var name = i.name || '제품';
+  var pts = splitList(i.point);
+  return [
+    '1. 3초 훅 릴스 — ' + name + '을 책상 위에 놓고 "이거 ' + (pts[0] || '상태') + '" 자막으로 시작. 마지막에 가격 컷.',
+    '2. 카드뉴스 4장 — 1장 훅 / 2장 상태·구성 / 3장 아쉬운 점까지 솔직하게 / 4장 가격·거래 방법.',
+    '3. 비교 릴스 — 새 제품 가격과 내 가격을 나란히. "왜 이 가격인지"를 한 줄로 설명.'
+  ].join('\n');
+}
+
+function buildSocial(input, seed){
+  var rnd = mulberry32((hashStr(JSON.stringify(input)) ^ (seed || 0)) >>> 0);
+  return {
+    caption: socialCaption(input, rnd),
+    thread: socialThread(input, rnd),
+    tags: socialTags(input),
+    ideas: socialIdeas(input)
+  };
+}
+/*CORE_END*/
+
+/* ─────────────────────────────────────────────────────────────
+   화면
+   ───────────────────────────────────────────────────────────── */
+(function(){
+  if (typeof document === 'undefined' || !document.getElementById) return;
+  var $ = function(id){ return document.getElementById(id); };
+
+  /* 테마 */
+  try { var th = localStorage.getItem('copystudio-theme'); if (th) document.documentElement.setAttribute('data-theme', th); } catch(e){}
+  $('themeBtn').addEventListener('click', function(){
+    var root = document.documentElement;
+    var dark = root.getAttribute('data-theme') === 'dark' ||
+      (!root.getAttribute('data-theme') && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+    var next = dark ? 'light' : 'dark';
+    root.setAttribute('data-theme', next);
+    try { localStorage.setItem('copystudio-theme', next); } catch(e){}
+  });
+
+  /* 탭 */
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('.tab'));
+  function selectTab(name){
+    tabs.forEach(function(t){
+      var on = t.getAttribute('data-tab') === name;
+      t.setAttribute('aria-selected', on ? 'true' : 'false');
+      var panel = $(t.getAttribute('aria-controls'));
+      panel.classList.toggle('active', on);
+      if (on) panel.removeAttribute('hidden'); else panel.setAttribute('hidden', '');
+    });
+  }
+  tabs.forEach(function(t){
+    t.addEventListener('click', function(){ selectTab(t.getAttribute('data-tab')); });
+    t.addEventListener('keydown', function(e){
+      var i = tabs.indexOf(t);
+      if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+        e.preventDefault();
+        var n = (i + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length;
+        tabs[n].focus(); selectTab(tabs[n].getAttribute('data-tab'));
+      }
+    });
+  });
+
+  /* 금액 콤마 */
+  document.querySelectorAll('input[data-money]').forEach(function(el){
+    el.addEventListener('input', function(){
+      var d = el.value.replace(/[^\d]/g, '');
+      var f = d ? commas(Number(d)) : '';
+      if (el.value !== f) el.value = f;
+    });
+  });
+  function val(id){ return Number(String($(id).value).replace(/[^\d.-]/g, '')) || 0; }
+  function txt(id){ return ($(id).value || '').trim(); }
+
+  /* 토스트 */
+  var toastEl = $('toast'), timer = null;
+  function toast(msg){
+    toastEl.textContent = msg; toastEl.classList.add('show');
+    clearTimeout(timer); timer = setTimeout(function(){ toastEl.classList.remove('show'); }, 1600);
+  }
+
+  /* 복사: 선택+execCommand(웹뷰에서 가장 잘 됨) → 안 되면 직접 선택 시트 */
+  function legacyCopy(str){
+    var ta = document.createElement('textarea');
+    ta.value = str;
+    ta.style.cssText = 'position:fixed;top:0;left:0;width:1px;height:1px;padding:0;border:0;outline:none;box-shadow:none;background:transparent;opacity:0.01;font-size:16px;';
+    ta.setAttribute('readonly', '');
+    document.body.appendChild(ta);
+    var ok = false;
+    try {
+      ta.focus();
+      ta.select();
+      if (ta.setSelectionRange) ta.setSelectionRange(0, str.length);
+      ok = document.execCommand('copy');
+    } catch(e){ ok = false; }
+    document.body.removeChild(ta);
+    return ok;
+  }
+  function showManual(str){
+    var sheet = $('sheet'), ta = $('sheetText');
+    if (!sheet || !ta) { toast('복사가 막혔어요. 글자를 길게 눌러 선택하세요'); return; }
+    ta.value = str;
+    sheet.classList.add('show');
+    setTimeout(function(){ try { ta.focus(); ta.select(); ta.setSelectionRange(0, str.length); } catch(e){} }, 60);
+  }
+  function copyText(str){
+    if (legacyCopy(str)) { toast('복사했어요. 붙여넣기 하세요'); return; }
+    showManual(str);
+  }
+
+  (function sheetWiring(){
+    var sheet = $('sheet'), ta = $('sheetText');
+    if (!sheet || !ta) return;
+    $('sheetSelect').addEventListener('click', function(){
+      try { ta.focus(); ta.select(); ta.setSelectionRange(0, ta.value.length); } catch(e){}
+    });
+    $('sheetClose').addEventListener('click', function(){ sheet.classList.remove('show'); });
+    sheet.addEventListener('click', function(e){ if (e.target === sheet) sheet.classList.remove('show'); });
+  })();
+
+  /* 결과 렌더 도우미 */
+  function renderTitles(el, items){
+    el.innerHTML = '';
+    items.forEach(function(item){
+      var li = document.createElement('li');
+      var t = document.createElement('span'); t.className = 't'; t.textContent = item.t;
+      var len = document.createElement('span'); len.className = 'len'; len.textContent = item.t.length + '자';
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'copy'; b.textContent = '복사';
+      b.addEventListener('click', function(){ copyText(item.t); });
+      li.appendChild(t); li.appendChild(len); li.appendChild(b);
+      el.appendChild(li);
+    });
+  }
+  function renderTags(el, tags){
+    el.innerHTML = '';
+    tags.forEach(function(tag){
+      var s = document.createElement('span');
+      s.className = 'tagx'; s.textContent = tag; s.title = '눌러서 복사';
+      s.addEventListener('click', function(){ copyText(tag); });
+      el.appendChild(s);
+    });
+  }
+
+  /* ── 01 중고 ── */
+  var rSeed = 0, rData = null;
+  function readResale(){
+    return {
+      name: txt('r-name') || '물품', cat: $('r-cat').value, when: $('r-when').value,
+      cond: $('r-cond').value, price: val('r-price'), nego: $('r-nego').value,
+      trade: $('r-trade').value, area: txt('r-area'), why: $('r-why').value, note: txt('r-note')
+    };
+  }
+  function drawResale(){
+    var i = readResale();
+    rData = buildResale(i, rSeed);
+    renderTitles($('r-titles'), rData.titles);
+    $('r-body').textContent = rData.body;
+    renderTags($('r-tags'), rData.tags);
+    $('r-count').textContent = '본문 ' + rData.body.replace(/\s/g, '').length + '자 · 태그 ' + rData.tags.length + '개';
+    $('r-tip').querySelector('h3').textContent = '올리기 전 30초 점검' + (rData.tip ? ' · 하자 상품' : '');
+  }
+
+  /* ── 02 후기 ── */
+  var vSeed = 0, vData = null;
+  function readReview(){
+    return {
+      kind:'', name: txt('v-name') || '제품', cat: $('v-cat').value, use: $('v-use').value,
+      price: val('v-price'), score: $('v-score').value, good: txt('v-good'), bad: txt('v-bad'),
+      who: txt('v-who'), key: txt('v-key')
+    };
+  }
+  function drawReview(){
+    var i = readReview();
+    i.kind = $('v-kind').value;
+    vData = buildReview(i, vSeed);
+    renderTitles($('v-titles'), vData.titles);
+    $('v-body').textContent = vData.body;
+    $('v-disclosure').textContent = vData.disclosure;
+    renderTags($('v-tags'), vData.tags);
+    $('v-count').textContent = '본문 ' + vData.body.replace(/\s/g, '').length + '자';
+    $('v-disclosure-block').style.display = i.kind === 'sponsor' ? '' : 'none';
+  }
+
+  /* ── 03 SNS ── */
+  var sSeed = 0, sData = null;
+  function readSocial(){
+    return {
+      target: $('s-target').value, tone: $('s-tone').value, name: txt('s-name') || '제품',
+      point: txt('s-point'), who: txt('s-who'), cta: $('s-cta').value, topic: txt('s-topic')
+    };
+  }
+  function drawSocial(){
+    var i = readSocial();
+    sData = buildSocial(i, sSeed);
+    $('s-caption').textContent = sData.caption;
+    $('s-thread').textContent = sData.thread;
+    $('s-ideas').textContent = sData.ideas;
+    renderTags($('s-tags'), sData.tags);
+    var len = sData.caption.length;
+    $('s-count').textContent = '캡션 ' + len + '자' + (len > 2200 ? ' · 2,200자 초과' : '');
+  }
+
+  /* 이벤트 */
+  function bind(ids, fn){
+    ids.forEach(function(id){
+      var el = $(id); if (!el) return;
+      el.addEventListener('input', fn);
+      el.addEventListener('change', fn);
+    });
+  }
+  bind(['r-name','r-cat','r-when','r-cond','r-price','r-nego','r-trade','r-area','r-why','r-note'], drawResale);
+  bind(['v-kind','v-name','v-cat','v-use','v-price','v-score','v-good','v-bad','v-who','v-key'], drawReview);
+  bind(['s-target','s-tone','s-name','s-point','s-who','s-cta','s-topic'], drawSocial);
+
+  function scrollToOut(el){
+    if (!el) return;
+    var r = el.getBoundingClientRect();
+    if (r.top > window.innerHeight * 0.45 || r.top < 0) {
+      try { el.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch(e){ el.scrollIntoView(); }
+    }
+  }
+
+  $('r-go').addEventListener('click', function(){ rSeed++; drawResale(); toast('새 표현으로 다시 썼어요'); scrollToOut($('r-out')); });
+  $('r-again').addEventListener('click', function(){ rSeed = Math.floor(Math.random() * 9999); drawResale(); toast('다른 표현으로 바꿨어요'); scrollToOut($('r-out')); });
+  $('v-go').addEventListener('click', function(){ vSeed++; drawReview(); toast('새 표현으로 다시 썼어요'); scrollToOut($('v-out')); });
+  $('v-again').addEventListener('click', function(){ vSeed = Math.floor(Math.random() * 9999); drawReview(); toast('다른 표현으로 바꿨어요'); scrollToOut($('v-out')); });
+  $('s-go').addEventListener('click', function(){ sSeed++; drawSocial(); toast('새 표현으로 다시 썼어요'); scrollToOut($('s-out')); });
+  $('s-again').addEventListener('click', function(){ sSeed = Math.floor(Math.random() * 9999); drawSocial(); toast('다른 표현으로 바꿨어요'); scrollToOut($('s-out')); });
+
+  /* 복사 버튼 */
+  document.querySelectorAll('[data-copy]').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var id = btn.getAttribute('data-copy');
+      if (id === 'r-titles' && rData) return copyText(rData.titles.map(function(x){ return x.t; }).join('\n'));
+      if (id === 'v-titles' && vData) return copyText(vData.titles.map(function(x){ return x.t; }).join('\n'));
+      if (id === 'r-tags' && rData) return copyText(rData.tags.join(' '));
+      if (id === 'v-tags' && vData) return copyText(vData.tags.join(' '));
+      if (id === 's-tags' && sData) return copyText(sData.tags.join(' '));
+      var el = $(id);
+      if (el) copyText(el.textContent || '');
+    });
+  });
+  document.querySelectorAll('[data-copy-html]').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var el = $(btn.getAttribute('data-copy-html'));
+      if (!el) return;
+      var html = el.textContent.split('\n').map(function(line){
+        if (/^##\s+/.test(line)) return '<h2>' + line.replace(/^##\s+/, '') + '</h2>';
+        if (/^\|/.test(line)) return line;
+        if (!line.trim()) return '';
+        if (/^\d+\.\s/.test(line)) return '<p>' + line + '</p>';
+        return '<p>' + line + '</p>';
+      }).join('\n');
+      copyText(html);
+    });
+  });
+
+  /* 초기화 */
+  var DEFAULTS = {
+    resale: {'r-name':'아이폰 13 128GB','r-cat':'baby','r-when':'y1','r-cond':'great','r-price':'450,000','r-nego':'yes','r-trade':'direct','r-area':'서초구 양재역','r-why':'none','r-note':'박스·케이블 포함, 배터리 성능 89%'},
+    review: {'v-kind':'own','v-name':'무선 청소기 A1','v-cat':'beauty','v-use':'m1','v-price':'189,000','v-score':'5','v-good':'가볍다, 소음이 작다, 머리카락 엉킴이 없다','v-bad':'배터리 20분, 먼지통이 작다','v-who':'원룸에 사는 1인 가구','v-key':'무선청소기 추천, 가성비'},
+    social: {'s-target':'item','s-tone':'friendly','s-name':'아이폰 13 128GB','s-point':'배터리 89%, 박스 풀구성, 당일 직거래','s-who':'20대 직장인','s-cta':'dm','s-topic':'중고거래, 아이폰'}
+  };
+  document.querySelectorAll('[data-reset]').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var g = DEFAULTS[btn.getAttribute('data-reset')];
+      Object.keys(g).forEach(function(id){ if ($(id)) $(id).value = g[id]; });
+      drawResale(); drawReview(); drawSocial();
+      toast('기본값으로 되돌렸습니다');
+    });
+  });
+
+  /* 해시 진입 */
+  var h = (location.hash || '').replace('#','');
+  if (h === 'review' || h === 'social' || h === 'resale') selectTab(h);
+
+  drawResale(); drawReview(); drawSocial();
+})();
+</script>
+</body>
+</html>

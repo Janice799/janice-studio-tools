@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Janice Studio — Free Tools for Makers &amp; Sellers</title>
+  <meta name="description" content="Free browser-based tools for KDP self-publishers and online sellers: paperback cover &amp; royalty calculator, Korean benefit calculator, and a seller copy studio. No sign-up, no server, nothing leaves your browser." />
+  <meta property="og:title" content="Janice Studio — Free Tools for Makers &amp; Sellers" />
+  <meta property="og:description" content="Cover &amp; royalty calculator, Korean benefit calculator, seller copy studio — all free, all in your browser." />
+  <meta property="og:type" content="website" />
+  <meta name="theme-color" content="#f6f3ee" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23d95d1e'/%3E%3Cpath d='M40 14v26a8 8 0 1 1-4-7V20l-14 3v22a8 8 0 1 1-4-7V19l22-5z' fill='%23fffdf7'/%3E%3C/svg%3E" />
+  <!-- Google AdSense: 승인을 받은 뒤 여기에 ca-pub-... 스크립트를 붙여 넣으세요 -->
+  <style>
+    :root {
+      --bg: #f6f3ee;
+      --surface: #ffffff;
+      --surface-2: #efeae2;
+      --ink: #1e1b18;
+      --muted: #6c655e;
+      --line: #ddd5ca;
+      --accent: #d95d1e;
+      --accent-soft: rgba(217, 93, 30, 0.10);
+      --ok: #1f7a4c;
+      --shadow: 0 1px 2px rgba(30, 27, 24, 0.05), 0 12px 32px rgba(30, 27, 24, 0.06);
+      --sans: "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Segoe UI", "Malgun Gothic", sans-serif;
+      --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #141210;
+        --surface: #1e1c19;
+        --surface-2: #282521;
+        --ink: #f3efe9;
+        --muted: #a69f96;
+        --line: #34302b;
+        --accent: #f07638;
+        --accent-soft: rgba(240, 118, 56, 0.14);
+        --ok: #34d399;
+        --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 14px 36px rgba(0, 0, 0, 0.35);
+      }
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--sans);
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+    a { color: inherit; }
+    .wrap {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 0 20px calc(56px + env(safe-area-inset-bottom));
+    }
+
+    /* ---------- top bar ---------- */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 18px 0 16px;
+      border-bottom: 1px solid var(--line);
+    }
+    .wordmark {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      font-size: 16px;
+      text-decoration: none;
+    }
+    .mark {
+      width: 26px; height: 26px; border-radius: 8px;
+      background: var(--accent);
+      color: #fffdf7;
+      display: grid; place-items: center;
+      font-size: 14px; font-weight: 800;
+      letter-spacing: 0;
+    }
+    .topbar nav { display: flex; gap: 18px; font-size: 13.5px; color: var(--muted); }
+    .topbar nav a { text-decoration: none; border-bottom: 1px solid transparent; padding-bottom: 1px; }
+    .topbar nav a:hover { color: var(--accent); border-bottom-color: var(--accent); }
+
+    /* ---------- hero ---------- */
+    .hero { padding: 54px 0 10px; }
+    .kicker {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-family: var(--mono);
+      font-size: 11.5px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 16px;
+    }
+    .kicker::before {
+      content: ""; width: 22px; height: 1px; background: var(--accent); opacity: 0.7;
+    }
+    h1 {
+      margin: 0 0 16px;
+      font-size: clamp(30px, 5.4vw, 50px);
+      line-height: 1.14;
+      letter-spacing: -0.035em;
+      font-weight: 800;
+      max-width: 16em;
+    }
+    h1 em { font-style: normal; color: var(--accent); }
+    .lede {
+      margin: 0 0 22px;
+      max-width: 34em;
+      font-size: clamp(14.5px, 1.7vw, 16.5px);
+      color: var(--muted);
+    }
+    .facts {
+      display: flex; flex-wrap: wrap; gap: 8px 18px;
+      font-size: 12.5px; color: var(--muted);
+      padding: 0; margin: 0 0 6px; list-style: none;
+    }
+    .facts li { display: inline-flex; align-items: center; gap: 6px; }
+    .facts li::before {
+      content: ""; width: 6px; height: 6px; border-radius: 50%;
+      background: var(--ok); opacity: 0.85;
+    }
+
+    /* ---------- section headings ---------- */
+    .section { padding-top: 46px; }
+    .sec-head {
+      display: flex; align-items: baseline; justify-content: space-between;
+      gap: 12px; flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+    .sec-head h2 {
+      margin: 0; font-size: 12px; letter-spacing: 0.16em; text-transform: uppercase;
+      color: var(--muted); font-family: var(--mono); font-weight: 600;
+    }
+    .sec-head span { font-size: 12.5px; color: var(--muted); }
+
+    /* ---------- tool cards ---------- */
+    .tools {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 14px;
+    }
+    .tool {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 22px 20px 18px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      text-decoration: none;
+      box-shadow: var(--shadow);
+      transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease;
+    }
+    .tool:hover, .tool:focus-visible {
+      transform: translateY(-3px);
+      border-color: var(--accent);
+      outline: none;
+    }
+    .tool .ico {
+      width: 42px; height: 42px; border-radius: 12px;
+      display: grid; place-items: center;
+      background: var(--accent-soft);
+      font-size: 20px;
+      margin-bottom: 2px;
+    }
+    .tool h3 {
+      margin: 0; font-size: 17.5px; letter-spacing: -0.02em; font-weight: 750;
+    }
+    .tool .ko { font-size: 12.5px; color: var(--accent); font-weight: 600; letter-spacing: -0.01em; }
+    .tool p { margin: 0; font-size: 13.5px; color: var(--muted); }
+    .tool .tags {
+      display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; padding-top: 10px;
+    }
+    .tool .tags span {
+      font-size: 11px; font-family: var(--mono);
+      padding: 2px 8px; border-radius: 999px;
+      border: 1px solid var(--line); color: var(--muted);
+    }
+    .tool .go {
+      font-size: 13px; font-weight: 700; color: var(--accent);
+      display: inline-flex; align-items: center; gap: 5px; margin-top: 12px;
+    }
+    .tool:hover .go { gap: 9px; }
+    .tool .go i { font-style: normal; transition: transform .18s ease; }
+
+    /* ---------- store ---------- */
+    .store {
+      background: var(--ink);
+      color: var(--bg);
+      border-radius: 20px;
+      padding: 30px 26px 26px;
+    }
+    @media (prefers-color-scheme: dark) {
+      .store { background: var(--surface); border: 1px solid var(--line); color: var(--ink); }
+    }
+    .store .sub {
+      font-family: var(--mono); font-size: 11px; letter-spacing: 0.16em;
+      text-transform: uppercase; opacity: 0.6; margin: 0 0 10px;
+    }
+    .store h2 {
+      margin: 0 0 8px; font-size: clamp(21px, 3vw, 27px);
+      letter-spacing: -0.03em; line-height: 1.25;
+    }
+    .store p.lede2 {
+      margin: 0 0 22px; font-size: 13.5px; opacity: 0.68; max-width: 40em;
+    }
+    .products { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px; }
+    .product {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 14px 16px; border-radius: 12px;
+      border: 1px solid rgba(246, 243, 238, 0.18);
+      text-decoration: none;
+      transition: background .16s ease, border-color .16s ease;
+    }
+    @media (prefers-color-scheme: dark) {
+      .product { border-color: var(--line); }
+    }
+    .product:hover { background: rgba(246, 243, 238, 0.09); border-color: rgba(246, 243, 238, 0.4); }
+    @media (prefers-color-scheme: dark) {
+      .product:hover { background: var(--surface-2); border-color: var(--accent); }
+    }
+    .product .p-name { font-size: 13.5px; font-weight: 650; line-height: 1.4; }
+    .product .p-desc { font-size: 11.5px; opacity: 0.6; margin-top: 2px; }
+    .product .p-price {
+      font-family: var(--mono); font-size: 13px; font-weight: 700; white-space: nowrap;
+      color: #ffb38a;
+    }
+    @media (prefers-color-scheme: dark) { .product .p-price { color: var(--accent); } }
+    .store .all {
+      display: inline-flex; align-items: center; gap: 7px;
+      margin-top: 22px; font-size: 13.5px; font-weight: 700;
+      color: #ffb38a; text-decoration: none;
+      border-bottom: 1px solid rgba(255, 179, 138, 0.35); padding-bottom: 2px;
+    }
+    @media (prefers-color-scheme: dark) { .store .all { color: var(--accent); border-bottom-color: var(--accent); } }
+    .store .all:hover { gap: 11px; }
+
+    /* ---------- footer ---------- */
+    footer {
+      margin-top: 54px; padding-top: 20px;
+      border-top: 1px solid var(--line);
+      display: flex; flex-wrap: wrap; gap: 10px 22px;
+      align-items: baseline; justify-content: space-between;
+      font-size: 12px; color: var(--muted);
+    }
+    footer .fl { display: flex; flex-wrap: wrap; gap: 16px; }
+    footer a { text-decoration: none; border-bottom: 1px solid transparent; }
+    footer a:hover { color: var(--accent); border-bottom-color: var(--accent); }
+
+    @media (max-width: 560px) {
+      .hero { padding-top: 38px; }
+      .topbar nav { gap: 13px; font-size: 12.5px; }
+      .store { padding: 24px 18px 20px; border-radius: 16px; }
+      .tool { padding: 18px 16px 15px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      * { transition: none !important; }
+      html { scroll-behavior: auto; }
+    }
+  </style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="topbar">
+    <a class="wordmark" href="./"><span class="mark">J</span> Janice Studio</a>
+    <nav aria-label="Sections">
+      <a href="#tools">Tools</a>
+      <a href="#store">Store</a>
+    </nav>
+  </div>
+
+  <section class="hero">
+    <div class="kicker">Free tools · 2026</div>
+    <h1>Small tools that do the <em>boring math</em> for you.</h1>
+    <p class="lede">
+      Publishing a paperback, checking what benefits you can claim, or writing a listing that sells —
+      these calculators and generators run entirely in your browser.
+      <span lang="ko">책 만들기, 지원금 계산, 판매글 작성까지. 설치도 회원가입도 없이 바로 쓰세요.</span>
+    </p>
+    <ul class="facts">
+      <li>No sign-up</li>
+      <li>No API, no server cost</li>
+      <li>Your input never leaves your browser</li>
+      <li>Works on mobile</li>
+    </ul>
+  </section>
+
+  <section class="section" id="tools">
+    <div class="sec-head">
+      <h2>Free web tools</h2>
+      <span>3 tools · all free</span>
+    </div>
+    <div class="tools">
+
+      <a class="tool" href="./kdp-calculator/">
+        <span class="ico" aria-hidden="true">📐</span>
+        <h3>KDP Cover &amp; Royalty Calculator</h3>
+        <span class="ko" lang="ko">KDP 표지·스파인·로열티 계산기</span>
+        <p>Exact spine width, full wrap size at 300 DPI and 2026 royalty rates for Amazon KDP paperbacks — with a pre-flight checklist.</p>
+        <div class="tags"><span>cover &amp; spine</span><span>royalty</span><span>pre-flight</span></div>
+        <span class="go">Open tool <i>→</i></span>
+      </a>
+
+      <a class="tool" href="./kr-benefit-calc/">
+        <span class="ico" aria-hidden="true">🧾</span>
+        <h3>Korean Benefit Calculator</h3>
+        <span class="ko" lang="ko">지원금 1분 계산기</span>
+        <p>실업급여·퇴직금·국민취업지원제도를 한 화면에서 1분 만에. 2026년 최저임금과 기준중위소득 반영.</p>
+        <div class="tags"><span>실업급여</span><span>퇴직금</span><span>국민취업지원</span></div>
+        <span class="go">도구 열기 <i>→</i></span>
+      </a>
+
+      <a class="tool" href="./seller-copy-studio/">
+        <span class="ico" aria-hidden="true">✍️</span>
+        <h3>Seller Copy Studio</h3>
+        <span class="ko" lang="ko">판매글 스튜디오</span>
+        <p>중고 판매글, 블로그 내돈내산 후기, SNS 홍보글을 3초 만에 초안으로. 물건 정보만 넣고 복사해서 바로 올리세요.</p>
+        <div class="tags"><span>당근</span><span>블로그</span><span>인스타·스레드</span></div>
+        <span class="go">도구 열기 <i>→</i></span>
+      </a>
+
+    </div>
+  </section>
+
+  <section class="section" id="store">
+    <div class="store">
+      <p class="sub">Janice Studio · Digital downloads</p>
+      <h2>Printable workbooks &amp; coloring books</h2>
+      <p class="lede2">
+        Instant-download PDFs from the Janice Studio store on Payhip — print at home as many times as you like.
+        <span lang="ko">결제 후 바로 내려받는 PDF. 집에서 몇 번이든 인쇄해서 쓰세요.</span>
+      </p>
+      <div class="products">
+        <a class="product" href="https://payhip.com/b/TB6Q3" target="_blank" rel="noopener">
+          <span>
+            <span class="p-name">Learn Hangul Workbook</span>
+            <span class="p-desc" style="display:block">Korean alphabet tracing &amp; writing · 51 pages</span>
+          </span>
+          <span class="p-price">$6.99</span>
+        </a>
+        <a class="product" href="https://payhip.com/b/9eBY5" target="_blank" rel="noopener">
+          <span>
+            <span class="p-name">The Cozy Collection</span>
+            <span class="p-desc" style="display:block">3 printable coloring books · 150 pages · save 33%</span>
+          </span>
+          <span class="p-price">$9.99</span>
+        </a>
+      </div>
+      <a class="all" href="https://payhip.com/JaniceStudio" target="_blank" rel="noopener">Browse the full store <span aria-hidden="true">→</span></a>
+    </div>
+  </section>
+
+  <footer>
+    <span>© 2026 Janice Studio · Free tools, made with care.</span>
+    <span class="fl">
+      <a href="https://payhip.com/JaniceStudio" target="_blank" rel="noopener">Payhip Store</a>
+      <a href="./kdp-calculator/">KDP Calculator</a>
+      <a href="./kr-benefit-calc/">지원금 계산기</a>
+      <a href="./seller-copy-studio/">판매글 스튜디오</a>
+    </span>
+  </footer>
+
+</div>
+</body>
+</html>
