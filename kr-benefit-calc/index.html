@@ -14,8 +14,6 @@
 <!--
   지원금 1분 계산기 (단일 HTML, 외부 요청 0건)
   - 제작: 2026-12-13 / 기준: 2026년 고용노동부·보건복지부 공개 자료
-  - 광고·제휴 슬롯은 페이지 맨 아래 <section class="ads"> 안에 있습니다.
-    각 .ad 요소를 애드센스 코드나 제휴 배너로 교체하면 됩니다.
   - 입력값은 브라우저 밖으로 전송되지 않습니다(fetch·XHR 없음).
 -->
 <script type="application/ld+json">
@@ -298,25 +296,6 @@
     border-radius:0 10px 10px 0;font-size:13px;line-height:1.55;color:var(--ink);
   }
   .callout.warn{border-left-color:var(--stamp);background:rgba(180,64,15,.08)}
-
-  /* ── ads ────────────────────────────── */
-  .ads{margin:26px 0 0}
-  .ads-head{display:flex;align-items:center;gap:8px;margin-bottom:10px;font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
-  .ads-head .line{flex:1;height:1px;background:var(--line)}
-  .ad-grid{display:grid;grid-template-columns:1fr;gap:10px}
-  @media (min-width:720px){ .ad-grid{grid-template-columns:repeat(3,minmax(0,1fr))} }
-  .ad{
-    position:relative;display:flex;flex-direction:column;justify-content:space-between;gap:10px;
-    border:1px dashed var(--line-strong);border-radius:14px;padding:15px 15px 14px;background:var(--surface);
-    min-height:112px;
-  }
-  .ad .ad-tag{position:absolute;top:9px;right:10px;font-family:var(--mono);font-size:9.5px;letter-spacing:.1em;color:var(--muted);border:1px solid var(--line);border-radius:4px;padding:1px 5px}
-  .ad h3{margin:0 0 4px;font-size:14px;font-weight:800;letter-spacing:-.01em;padding-right:34px}
-  .ad p{margin:0;font-size:12px;color:var(--muted);line-height:1.45}
-  .ad .cta{
-    align-self:flex-start;font-size:12px;font-weight:700;color:var(--accent);
-    border-bottom:1px solid var(--accent);padding-bottom:1px;
-  }
 
   footer{margin:26px 0 0;padding-top:16px;border-top:1px solid var(--line);font-size:11.5px;color:var(--muted);line-height:1.6}
   footer b{color:var(--ink)}
@@ -721,40 +700,6 @@
     </details>
   </section>
   </main>
-
-  <!-- ── 광고·제휴 슬롯 ───────────────────────────────────────────────
-       배포할 때 각 .ad 요소를 애드센스 코드 또는 제휴 배너로 교체하세요.
-       (예: <ins class="adsbygoogle" ...></ins><script>(adsbygoogle.push({}))</script>)
-  ──────────────────────────────────────────────────────────────── -->
-  <section class="ads" aria-label="광고 및 제휴">
-    <div class="ads-head"><span>Sponsored</span><span class="line"></span><span>광고·제휴</span></div>
-    <div class="ad-grid">
-      <div class="ad" data-affiliate="yearend-tax">
-        <span class="ad-tag">AD</span>
-        <div>
-          <h3>연말정산, 13월의 월급 되찾기</h3>
-          <p>놓친 공제 항목만 점검해도 평균 20만 원 이상 돌아옵니다. 무료 진단 3분.</p>
-        </div>
-        <span class="cta">공제 항목 확인 →</span>
-      </div>
-      <div class="ad" data-affiliate="irp-pension">
-        <span class="ad-tag">AD</span>
-        <div>
-          <h3>퇴직금, IRP로 받으면 세금 0원?</h3>
-          <p>퇴직소득세 이연 + 연 900만 원까지 세액공제. 수수료 비교 후 개설.</p>
-        </div>
-        <span class="cta">IRP 수수료 비교 →</span>
-      </div>
-      <div class="ad" data-affiliate="job-training">
-        <span class="ad-tag">AD</span>
-        <div>
-          <h3>실업급여 받는 동안 자격증 따기</h3>
-          <p>내일배움카드로 훈련비 최대 500만 원. 사무·회계·IT 과정 모아보기.</p>
-        </div>
-        <span class="cta">훈련 과정 보기 →</span>
-      </div>
-    </div>
-  </section>
 
   <footer>
     <p><b>지원금 1분 계산기</b> · 2026년 12월 기준 공개 자료로 만든 참고용 도구입니다. 근거: 고용노동부 고시 제2025-47호(2026년 최저임금), 고용보험법 시행령 제68조(기초일액 상한 113,500원), 보건복지부 고시 제2025-135호(2026년 기준중위소득), 고용24 국민취업지원제도 안내.</p>
