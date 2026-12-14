@@ -1228,13 +1228,14 @@
 
   /* ---- persistence ---- */
   var saveTimer = null;
+  var dirty = false;
   function save() {
     clearTimeout(saveTimer);
     saveTimer = setTimeout(function () {
       try {
         localStorage.setItem(STORE_KEY, JSON.stringify(collect()));
         $("saveNote").textContent = "Saved in this browser · " + new Date().toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
-        setDocTitle();
+        if (dirty) { setDocTitle(); }
       } catch (e) {
         $("saveNote").textContent = "Couldn’t save (browser storage full)";
       }
@@ -1251,7 +1252,7 @@
   }
 
   /* ---- wiring ---- */
-  function onEdit() { paintLogoIfNeeded(); render(); save(); }
+  function onEdit() { dirty = true; paintLogoIfNeeded(); render(); save(); }
   var lastBizName = null;
   function paintLogoIfNeeded() {
     if (logoData) { return; }
@@ -1295,6 +1296,7 @@
 
   $("btnSample").addEventListener("click", function () {
     applyState(sampleState());
+    dirty = true;
     save();
   });
 
@@ -1302,6 +1304,7 @@
     if (!window.confirm("Clear every field and start a blank quote? The current one is lost.")) { return; }
     logoData = "";
     applyState(blankState());
+    dirty = true;
     save();
   });
 
