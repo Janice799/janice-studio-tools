@@ -1,0 +1,1356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Free Quote &amp; Estimate Maker — Online Quote Generator, No Sign-up</title>
+  <meta name="description" content="Create a professional quote or estimate in your browser: line items, quantity, rate, discount and tax calculated live, then print or save as PDF. Free, no sign-up, nothing leaves your browser." />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://janice799.github.io/janice-studio-tools/quote-maker/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Free Quote &amp; Estimate Maker — Calculate, Preview, Print" />
+  <meta property="og:description" content="Line items, discount and tax calculated live, with an A4 preview you can print or save as PDF. Free, no account, works offline once loaded." />
+  <meta property="og:url" content="https://janice799.github.io/janice-studio-tools/quote-maker/" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="theme-color" content="#f6f3ee" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23d95d1e'/%3E%3Cpath d='M40 14v26a8 8 0 1 1-4-7V20l-14 3v22a8 8 0 1 1-4-7V19l22-5z' fill='%23fffdf7'/%3E%3C/svg%3E" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "Free Quote & Estimate Maker",
+    "url": "https://janice799.github.io/janice-studio-tools/quote-maker/",
+    "applicationCategory": "BusinessApplication",
+    "operatingSystem": "Any modern web browser",
+    "description": "A free browser-based quote and estimate generator with live line-item totals, discount, tax, four currencies, an A4 preview and print / save-as-PDF output.",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+    "featureList": [
+      "Unlimited line items with quantity and rate",
+      "Live subtotal, percentage or fixed discount, and tax",
+      "USD, EUR, GBP and KRW currency formatting",
+      "A4 print layout and save-as-PDF",
+      "Data stays in the browser (localStorage)"
+    ],
+    "publisher": { "@type": "Organization", "name": "Janice Studio", "url": "https://janice799.github.io/janice-studio-tools/" }
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "Is this quote maker really free?",
+        "acceptedAnswer": { "@type": "Answer", "text": "Yes. Every calculation, the preview and the print or save-as-PDF output are free and need no account. The only difference in the paid QuoteCraft Studio kit is branding: clean PDF themes, a deposit invoice, a client portal page and no credit line at the foot of the page." }
+      },
+      {
+        "@type": "Question",
+        "name": "Does my client data get uploaded anywhere?",
+        "acceptedAnswer": { "@type": "Answer", "text": "No. The page has no server and no analytics call. Your business details, client details and prices are calculated and stored only in your own browser's local storage, and printing happens on your device." }
+      },
+      {
+        "@type": "Question",
+        "name": "How do I turn the quote into a PDF?",
+        "acceptedAnswer": { "@type": "Answer", "text": "Press Print / Save PDF, then choose 'Save as PDF' (or 'Print to PDF') as the destination in the print dialog. The page is laid out for A4 with 14 mm margins and the filename is filled from the quote number and client name." }
+      },
+      {
+        "@type": "Question",
+        "name": "How is the total calculated?",
+        "acceptedAnswer": { "@type": "Answer", "text": "Each line is quantity multiplied by rate. The lines are added into a subtotal, the discount is taken off the subtotal (as a percentage or a fixed amount, never more than the subtotal), and tax is applied to the discounted amount. The order is printed on the document so a client can follow it." }
+      },
+      {
+        "@type": "Question",
+        "name": "Can I use it for Korean won or euros?",
+        "acceptedAnswer": { "@type": "Answer", "text": "Yes. Choose USD, EUR, GBP or KRW at the top of the editor. The whole document switches symbol, separator and decimal places — won is shown without decimals, as it is normally written." }
+      },
+      {
+        "@type": "Question",
+        "name": "Does it work offline?",
+        "acceptedAnswer": { "@type": "Answer", "text": "Once the page has loaded, yes: it is a single HTML file with no API calls, so you can keep working with no connection. If you want a version you own permanently on your own computer, that is what the QuoteCraft Studio download is." }
+      }
+    ]
+  }
+  </script>
+  <style>
+    :root {
+      --bg: #f6f3ee;
+      --surface: #ffffff;
+      --surface-2: #f0ece4;
+      --ink: #1d1a16;
+      --muted: #6c655e;
+      --line: #ddd5ca;
+      --accent: #c2551b;
+      --accent-bright: #d95d1e;
+      --accent-soft: rgba(194, 85, 27, 0.10);
+      --ok: #1f7a4c;
+      --sans: "Pretendard", -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+      --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --shadow: 0 1px 2px rgba(30, 27, 24, 0.05), 0 10px 26px rgba(30, 27, 24, 0.06);
+      --radius: 14px;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #141210;
+        --surface: #1e1c19;
+        --surface-2: #272421;
+        --ink: #f3efe9;
+        --muted: #a69f96;
+        --line: #35302b;
+        --accent: #f08a4b;
+        --accent-bright: #f07638;
+        --accent-soft: rgba(240, 118, 56, 0.14);
+        --ok: #34d399;
+        --shadow: 0 1px 2px rgba(0, 0, 0, 0.28), 0 12px 30px rgba(0, 0, 0, 0.32);
+      }
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--sans);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; }
+    .sr-only {
+      position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+      overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+    }
+
+    /* ---------------- top bar ---------------- */
+    .topbar {
+      border-bottom: 1px solid var(--line);
+      background: var(--bg);
+      position: relative;
+      z-index: 6;
+    }
+    .topbar-in {
+      max-width: 1400px; margin: 0 auto; padding: 15px 22px;
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    }
+    .wordmark {
+      display: inline-flex; align-items: center; gap: 9px;
+      font-weight: 800; font-size: 15.5px; letter-spacing: -0.02em;
+      text-decoration: none; white-space: nowrap;
+    }
+    .wordmark .mark {
+      width: 25px; height: 25px; border-radius: 8px; background: var(--accent-bright);
+      color: #fffdf7; display: grid; place-items: center; font-size: 13px; font-weight: 800;
+    }
+    .topnav { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+    .topnav a { text-decoration: none; color: var(--muted); padding: 6px 9px; border-radius: 8px; }
+    .topnav a:hover { color: var(--ink); background: var(--surface-2); }
+    .topnav .cta {
+      background: var(--ink); color: var(--bg); font-weight: 700;
+      padding: 8px 13px; border-radius: 9px; white-space: nowrap;
+    }
+    .topnav .cta:hover { background: var(--accent-bright); color: #fffdf7; }
+
+    /* ---------------- promo band ---------------- */
+    .promo {
+      max-width: 1400px; margin: 16px auto 0; padding: 0 22px;
+    }
+    .promo-in {
+      display: flex; align-items: center; justify-content: space-between; gap: 18px;
+      background: #1d1a16; color: #f6f3ee;
+      border-radius: 13px; padding: 13px 16px 13px 18px;
+    }
+    @media (prefers-color-scheme: dark) {
+      .promo-in { background: var(--surface); border: 1px solid var(--line); color: var(--ink); }
+    }
+    .promo-in .pt { font-size: 13px; line-height: 1.45; }
+    .promo-in .pt b { font-weight: 750; }
+    .promo-in .pt span { opacity: 0.66; }
+    .promo-in .pb {
+      flex: 0 0 auto; text-decoration: none;
+      background: #ffb38a; color: #26170e;
+      font-weight: 750; font-size: 12.5px; white-space: nowrap;
+      padding: 9px 14px; border-radius: 9px;
+      transition: background .16s ease, transform .16s ease;
+    }
+    .promo-in .pb:hover { background: #ffc9a9; transform: translateY(-1px); }
+
+    /* ---------------- layout ---------------- */
+    .app {
+      max-width: 1400px; margin: 0 auto; padding: 18px 22px 8px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 0.98fr);
+      gap: 26px;
+      align-items: start;
+    }
+    @media (max-width: 1080px) {
+      .app { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+    }
+
+    /* ---------------- editor ---------------- */
+    .intro { margin: 2px 0 16px; }
+    .kicker {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-family: var(--mono); font-size: 11px; letter-spacing: 0.13em;
+      text-transform: uppercase; color: var(--accent); margin-bottom: 9px;
+    }
+    .kicker::before { content: ""; width: 20px; height: 1px; background: var(--accent); opacity: .7; }
+    h1 {
+      margin: 0 0 8px; font-size: clamp(25px, 3.2vw, 34px); line-height: 1.16;
+      letter-spacing: -0.033em; font-weight: 800;
+    }
+    .lede { margin: 0; color: var(--muted); font-size: 14px; max-width: 40em; }
+
+    .card {
+      background: var(--surface); border: 1px solid var(--line);
+      border-radius: var(--radius); padding: 16px 17px 17px;
+      box-shadow: var(--shadow); margin-bottom: 12px;
+    }
+    .card-head {
+      display: flex; align-items: baseline; justify-content: space-between;
+      gap: 10px; margin-bottom: 12px;
+    }
+    .card-head h2 {
+      margin: 0; font-size: 12px; font-family: var(--mono); font-weight: 600;
+      letter-spacing: 0.11em; text-transform: uppercase; color: var(--muted);
+    }
+    .card-head .hint { font-size: 11.5px; color: var(--muted); }
+
+    .fields { display: grid; grid-template-columns: 1fr 1fr; gap: 11px 12px; }
+    .field { display: flex; flex-direction: column; min-width: 0; }
+    .field.full { grid-column: 1 / -1; }
+    .field label {
+      font-size: 11.5px; font-weight: 650; color: var(--muted);
+      letter-spacing: 0.015em; margin-bottom: 4px;
+    }
+    input[type="text"], input[type="number"], input[type="date"], textarea, select {
+      width: 100%; min-width: 0;
+      font: inherit; font-size: 13.5px; color: var(--ink);
+      background: var(--surface-2);
+      border: 1px solid var(--line); border-radius: 9px;
+      padding: 8px 10px;
+      transition: border-color .15s ease, box-shadow .15s ease, background .15s ease;
+    }
+    textarea { resize: vertical; min-height: 62px; line-height: 1.5; }
+    input:focus, textarea:focus, select:focus {
+      outline: none; border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft); background: var(--surface);
+    }
+    input::placeholder, textarea::placeholder { color: var(--muted); opacity: .7; }
+    select { appearance: none; -webkit-appearance: none; padding-right: 30px;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M2 4.5 6 8.5 10 4.5' fill='none' stroke='%236c655e' stroke-width='1.4' stroke-linecap='round'/%3E%3C/svg%3E");
+      background-repeat: no-repeat; background-position: right 10px center;
+    }
+    input[type="number"] { font-variant-numeric: tabular-nums; }
+
+    /* logo row */
+    .logo-row { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+    .logo-thumb {
+      width: 46px; height: 46px; border-radius: 10px; flex: 0 0 auto;
+      border: 1px dashed var(--line); background: var(--surface-2);
+      display: grid; place-items: center; overflow: hidden;
+      font-weight: 800; color: var(--muted); font-size: 16px;
+    }
+    .logo-thumb img { width: 100%; height: 100%; object-fit: contain; }
+    .logo-actions { display: flex; gap: 7px; flex-wrap: wrap; }
+
+    /* ---------------- line items ---------------- */
+    .item-head, .item-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 56px 84px 78px 26px;
+      gap: 7px; align-items: center;
+    }
+    .item-head {
+      font-family: var(--mono); font-size: 10px; letter-spacing: 0.09em;
+      text-transform: uppercase; color: var(--muted); margin-bottom: 5px;
+    }
+    .item-head span:nth-child(2), .item-head span:nth-child(3),
+    .item-head span:nth-child(4) { text-align: right; }
+    .item-row { margin-bottom: 6px; }
+    .item-row .i-amt {
+      font-size: 12.5px; font-variant-numeric: tabular-nums;
+      text-align: right; color: var(--muted); white-space: nowrap;
+      overflow: hidden; text-overflow: ellipsis;
+    }
+    .item-row .i-del {
+      width: 26px; height: 26px; border-radius: 7px; padding: 0;
+      border: 1px solid var(--line); background: transparent; color: var(--muted);
+      font-size: 15px; line-height: 1; cursor: pointer;
+      display: grid; place-items: center;
+    }
+    .item-row .i-del:hover { border-color: #c0392b; color: #c0392b; }
+    @media (max-width: 1180px) {
+      .item-head, .item-row { grid-template-columns: minmax(0, 1fr) 54px 80px 26px; }
+      .item-head span:nth-child(4), .item-row .i-amt { display: none; }
+    }
+    @media (max-width: 640px) {
+      .fields { grid-template-columns: 1fr; }
+      .item-head { display: none; }
+      .item-row {
+        grid-template-columns: 1fr 1fr 26px;
+        grid-template-areas: "d d x" "q r x";
+        justify-items: stretch;
+        margin-bottom: 10px;
+      }
+      .item-row .i-desc { grid-area: d; }
+      .item-row .i-qty { grid-area: q; }
+      .item-row .i-rate { grid-area: r; }
+      .item-row .i-del { grid-area: x; align-self: start; }
+      .item-row .i-amt { display: none; }
+    }
+
+    /* buttons */
+    .btn {
+      font: inherit; font-size: 12.5px; font-weight: 650; cursor: pointer;
+      border-radius: 9px; padding: 8px 12px; border: 1px solid var(--line);
+      background: var(--surface); color: var(--ink);
+      display: inline-flex; align-items: center; gap: 6px;
+      transition: border-color .15s ease, background .15s ease, color .15s ease;
+    }
+    .btn:hover { border-color: var(--accent); color: var(--accent); }
+    .btn.primary { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+    .btn.primary:hover { background: var(--accent-bright); border-color: var(--accent-bright); color: #fffdf7; }
+    .btn.accent { background: var(--accent-bright); border-color: var(--accent-bright); color: #fffdf7; }
+    .btn.accent:hover { filter: brightness(1.06); color: #fffdf7; }
+    .btn.ghost { background: transparent; }
+
+    .items-foot { display: flex; align-items: center; gap: 10px; margin-top: 10px; flex-wrap: wrap; }
+    .items-foot .live {
+      margin-left: auto; font-size: 12px; color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .split { display: grid; grid-template-columns: 1fr 1fr; gap: 11px 12px; }
+    @media (max-width: 640px) { .split { grid-template-columns: 1fr; } }
+
+    .mini { font-size: 11.5px; color: var(--muted); margin: 8px 0 0; }
+
+    /* action bar */
+    .actions {
+      display: flex; align-items: center; gap: 9px; flex-wrap: wrap;
+      padding: 4px 2px 6px;
+    }
+    .actions .spacer { flex: 1 1 auto; }
+    .actions .save-note { font-size: 11.5px; color: var(--muted); }
+
+    /* ---------------- preview ---------------- */
+    .preview-pane { position: sticky; top: 14px; }
+    @media (max-width: 1080px) { .preview-pane { position: static; } }
+    .preview-bar {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 10px; margin: 2px 2px 9px;
+      font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.1em;
+      text-transform: uppercase; color: var(--muted);
+    }
+    .preview-bar .dot {
+      display: inline-block; width: 6px; height: 6px; border-radius: 50%;
+      background: var(--ok); margin-right: 6px; vertical-align: 1px;
+    }
+    .paper {
+      background: #ffffff; color: #17140f;
+      border-radius: 4px;
+      box-shadow: 0 2px 4px rgba(24, 20, 16, 0.07), 0 26px 64px rgba(24, 20, 16, 0.14);
+      padding: 40px 42px 30px;
+      min-height: 660px;
+      font-size: 12.5px; line-height: 1.55;
+      overflow-wrap: break-word;
+    }
+    .paper * { box-sizing: border-box; }
+    .paper .doc-head {
+      display: flex; justify-content: space-between; align-items: flex-start;
+      gap: 22px; padding-bottom: 16px; border-bottom: 2px solid #17140f;
+    }
+    .paper .biz { display: flex; gap: 11px; min-width: 0; }
+    .paper .biz .lg {
+      width: 40px; height: 40px; border-radius: 9px; flex: 0 0 auto;
+      background: #f4ece2; color: #a8531f;
+      display: grid; place-items: center; font-weight: 800; font-size: 16px;
+      overflow: hidden;
+    }
+    .paper .biz .lg img { width: 100%; height: 100%; object-fit: contain; }
+    .paper .biz .bn { font-size: 15.5px; font-weight: 750; letter-spacing: -0.02em; line-height: 1.25; }
+    .paper .biz .bc { font-size: 10.8px; color: #6f675e; line-height: 1.5; margin-top: 3px; white-space: pre-wrap; }
+    .paper .doc-meta { text-align: right; flex: 0 0 auto; }
+    .paper .doc-kind {
+      font-size: 17px; font-weight: 800; letter-spacing: 0.2em;
+      color: #b8541e; text-transform: uppercase; line-height: 1.2;
+    }
+    .paper .meta-tbl { margin-top: 8px; border-collapse: collapse; font-size: 10.8px; }
+    .paper .meta-tbl td { padding: 1.5px 0 1.5px 12px; text-align: right; color: #17140f; }
+    .paper .meta-tbl td:first-child { color: #8a8177; padding-left: 0; text-transform: uppercase; letter-spacing: .07em; font-size: 9.3px; }
+    .paper .parties { display: flex; gap: 34px; padding: 18px 0 6px; flex-wrap: wrap; }
+    .paper .lbl {
+      font-size: 9.2px; letter-spacing: 0.12em; text-transform: uppercase;
+      color: #8a8177; font-weight: 650; margin-bottom: 4px;
+    }
+    .paper .party-name { font-size: 13px; font-weight: 700; }
+    .paper .party-sub { font-size: 10.8px; color: #6f675e; white-space: pre-wrap; margin-top: 2px; }
+    .paper table.lines { width: 100%; border-collapse: collapse; margin-top: 16px; }
+    .paper table.lines th {
+      font-size: 9.2px; letter-spacing: 0.1em; text-transform: uppercase; color: #8a8177;
+      font-weight: 650; text-align: left; padding: 0 0 7px; border-bottom: 1px solid #d9d2c8;
+    }
+    .paper table.lines th.r, .paper table.lines td.r { text-align: right; }
+    .paper table.lines td { padding: 8px 0; border-bottom: 1px solid #efe9df; vertical-align: top; }
+    .paper table.lines td.c-n { width: 22px; color: #a49a8f; font-size: 10.5px; }
+    .paper table.lines td.c-q { width: 52px; }
+    .paper table.lines td.c-r, .paper table.lines td.c-a { width: 84px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .paper table.lines td.c-a { font-weight: 650; }
+    .paper .empty { padding: 26px 0 22px; color: #a49a8f; font-size: 11.5px; border-bottom: 1px solid #efe9df; }
+    .paper .totals { display: flex; justify-content: flex-end; margin-top: 16px; }
+    .paper .totals-in { width: 250px; max-width: 100%; }
+    .paper .trow {
+      display: flex; justify-content: space-between; gap: 14px;
+      font-size: 11.5px; padding: 3.5px 0; color: #4a443c;
+    }
+    .paper .trow .v { font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .paper .trow.disc .v { color: #2f7d52; }
+    .paper .trow.total {
+      margin-top: 7px; padding-top: 9px; border-top: 2px solid #17140f;
+      font-size: 14.5px; font-weight: 800; color: #17140f;
+    }
+    .paper .trow .k small { color: #8a8177; font-weight: 500; font-size: 10px; }
+    .paper .doc-notes { margin-top: 20px; display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .paper .doc-notes .body { font-size: 10.6px; color: #514a42; white-space: pre-wrap; line-height: 1.55; }
+    .paper .sign {
+      display: flex; gap: 26px; margin-top: 26px; flex-wrap: wrap;
+    }
+    .paper .sign div { flex: 1 1 160px; }
+    .paper .sign span {
+      display: block; font-size: 9.2px; letter-spacing: .1em; text-transform: uppercase;
+      color: #8a8177; margin-bottom: 16px;
+    }
+    .paper .sign i { display: block; border-top: 1px solid #b8afa4; }
+    .paper .credit {
+      margin-top: 24px; padding-top: 9px; border-top: 1px dashed #e2dbd0;
+      font-size: 9.2px; color: #a49a8f; text-align: center; line-height: 1.5;
+    }
+
+    /* ---------------- bottom promo ---------------- */
+    .promo-bottom {
+      max-width: 1400px; margin: 30px auto 0; padding: 0 22px;
+    }
+    .promo-card {
+      background: #1d1a16; color: #f6f3ee; border-radius: 18px;
+      padding: 26px 26px 24px;
+      display: grid; grid-template-columns: 1.25fr 0.75fr; gap: 26px; align-items: center;
+    }
+    @media (prefers-color-scheme: dark) {
+      .promo-card { background: var(--surface); border: 1px solid var(--line); color: var(--ink); }
+    }
+    .promo-card .eyebrow {
+      font-family: var(--mono); font-size: 10.5px; letter-spacing: .15em;
+      text-transform: uppercase; opacity: .62; margin: 0 0 8px;
+    }
+    .promo-card h2 {
+      margin: 0 0 8px; font-size: clamp(19px, 2.3vw, 24px); letter-spacing: -0.03em;
+      line-height: 1.25; font-weight: 800;
+    }
+    .promo-card p.sub { margin: 0; font-size: 13px; opacity: .7; max-width: 42em; }
+    .promo-card ul {
+      margin: 14px 0 0; padding: 0; list-style: none;
+      display: grid; grid-template-columns: 1fr 1fr; gap: 6px 16px;
+      font-size: 12.5px;
+    }
+    @media (max-width: 760px) { .promo-card ul { grid-template-columns: 1fr; } }
+    .promo-card ul li { display: flex; gap: 7px; align-items: flex-start; opacity: .9; }
+    .promo-card ul li::before { content: "✓"; color: #ffb38a; font-weight: 800; font-size: 11px; line-height: 1.7; }
+    .promo-card .buy { justify-self: end; text-align: center; }
+    .promo-card .buy a {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: #ffb38a; color: #26170e; text-decoration: none;
+      font-weight: 800; font-size: 14px; padding: 13px 20px; border-radius: 11px;
+      transition: background .16s ease, transform .16s ease;
+    }
+    .promo-card .buy a:hover { background: #ffc9a9; transform: translateY(-1px); }
+    .promo-card .buy small { display: block; margin-top: 8px; font-size: 10.5px; opacity: .6; }
+    @media (max-width: 760px) {
+      .promo-card { grid-template-columns: 1fr; padding: 22px 20px; }
+      .promo-card .buy { justify-self: start; text-align: left; }
+    }
+
+    /* ---------------- guide ---------------- */
+    .guide { max-width: 1400px; margin: 0 auto; padding: 0 22px; }
+    .guide-grid {
+      display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 34px;
+      margin-top: 42px; padding-top: 26px; border-top: 1px solid var(--line);
+    }
+    @media (max-width: 880px) { .guide-grid { grid-template-columns: 1fr; gap: 26px; } }
+    .guide h2 {
+      font-size: 12px; font-family: var(--mono); font-weight: 600; letter-spacing: .12em;
+      text-transform: uppercase; color: var(--muted); margin: 0 0 12px;
+    }
+    .guide h3 { font-size: 15px; margin: 18px 0 6px; letter-spacing: -0.015em; }
+    .guide p, .guide li { font-size: 13.5px; color: var(--muted); }
+    .guide ol, .guide ul { padding-left: 18px; margin: 8px 0 0; }
+    .guide li { margin-bottom: 6px; }
+    .guide .links { display: grid; gap: 8px; margin-top: 12px; }
+    .guide .links a {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      text-decoration: none; font-size: 13.5px; font-weight: 650;
+      padding: 11px 13px; border: 1px solid var(--line); border-radius: 10px;
+      background: var(--surface); color: var(--ink);
+    }
+    .guide .links a:hover { border-color: var(--accent); color: var(--accent); }
+    .guide .links a span { color: var(--muted); font-weight: 500; font-size: 12px; }
+    details.faq {
+      border-bottom: 1px solid var(--line); padding: 11px 0;
+    }
+    details.faq summary {
+      cursor: pointer; font-size: 13.5px; font-weight: 650; color: var(--ink);
+      list-style: none; display: flex; justify-content: space-between; gap: 12px;
+    }
+    details.faq summary::-webkit-details-marker { display: none; }
+    details.faq summary::after { content: "+"; color: var(--muted); font-weight: 500; }
+    details.faq[open] summary::after { content: "−"; }
+    details.faq p { margin: 8px 0 0; font-size: 13px; }
+
+    footer.site {
+      max-width: 1400px; margin: 46px auto 0; padding: 18px 22px 46px;
+      border-top: 1px solid var(--line);
+      display: flex; flex-wrap: wrap; gap: 10px 22px;
+      justify-content: space-between; align-items: baseline;
+      font-size: 12px; color: var(--muted);
+    }
+    footer.site nav { display: flex; flex-wrap: wrap; gap: 15px; }
+    footer.site a { text-decoration: none; }
+    footer.site a:hover { color: var(--accent); }
+
+    /* mobile sticky actions */
+    .mobile-actions { display: none; }
+    @media (max-width: 720px) {
+      .mobile-actions {
+        display: flex; gap: 8px; position: fixed; left: 0; right: 0; bottom: 0; z-index: 8;
+        padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
+        background: var(--bg);
+        background: color-mix(in srgb, var(--bg) 90%, transparent);
+        backdrop-filter: blur(10px); border-top: 1px solid var(--line);
+      }
+      .mobile-actions .btn { flex: 1 1 0; justify-content: center; }
+      body { padding-bottom: 74px; }
+      .topnav a:not(.cta) { display: none; }
+      .paper { padding: 26px 20px 22px; min-height: 0; }
+      .paper .doc-head { flex-direction: column-reverse; gap: 12px; }
+      .paper .doc-meta { text-align: left; }
+      .paper .meta-tbl td { padding-left: 0; text-align: left; }
+      .paper .meta-tbl td:first-child { padding-right: 9px; }
+      .paper .doc-notes { grid-template-columns: 1fr; }
+    }
+
+    /* ---------------- print ---------------- */
+    @page { size: A4; margin: 14mm; }
+    @media print {
+      html, body { background: #fff !important; padding: 0 !important; margin: 0 !important; }
+      .topbar, .promo, .promo-bottom, .guide, footer.site, .mobile-actions,
+      .editor, .preview-bar, .promo-in { display: none !important; }
+      .app {
+        display: block !important; max-width: none !important;
+        margin: 0 !important; padding: 0 !important;
+      }
+      .preview-pane { position: static !important; margin: 0 !important; padding: 0 !important; }
+      .paper {
+        box-shadow: none !important; border: 0 !important; border-radius: 0 !important;
+        max-width: none !important; width: 100% !important;
+        margin: 0 !important; padding: 0 !important; min-height: 0 !important;
+        font-size: 10.5pt;
+      }
+      .paper table.lines tr, .paper .totals, .paper .sign, .paper .doc-notes { break-inside: avoid; }
+      .paper .credit { color: #9a9288 !important; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      * { transition: none !important; }
+      html { scroll-behavior: auto; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-in">
+    <a class="wordmark" href="../"><span class="mark">J</span> Janice Studio</a>
+    <nav class="topnav" aria-label="Site">
+      <a href="../#tools">Free tools</a>
+      <a href="https://payhip.com/JaniceStudio" target="_blank" rel="noopener">Store</a>
+      <a class="cta" href="https://payhip.com/b/V4whE" target="_blank" rel="noopener">Get the $29 kit</a>
+    </nav>
+  </div>
+</div>
+
+<div class="promo">
+  <div class="promo-in">
+    <p class="pt">
+      <b>This maker is the free, unbranded-lite version.</b>
+      <span>QuoteCraft Studio ($29, one-time) prints the same quote through 5 clean PDF themes — with a deposit invoice and a client portal page, and no credit line.</span>
+    </p>
+    <a class="pb" href="https://payhip.com/b/V4whE" target="_blank" rel="noopener">See QuoteCraft Studio →</a>
+  </div>
+</div>
+
+<main class="app">
+
+  <!-- ============ EDITOR ============ -->
+  <section class="editor" aria-label="Quote details">
+
+    <div class="intro">
+      <div class="kicker">Free online quote maker</div>
+      <h1>Free Quote &amp; Estimate Maker</h1>
+      <p class="lede">
+        Fill in the lines and the document on the right builds itself — subtotal, discount, tax and total
+        calculated as you type. Print it or save it as a PDF. No sign-up, no upload, nothing leaves your browser.
+      </p>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><h2>Your studio</h2><span class="hint">shown at the top of the quote</span></div>
+      <div class="logo-row">
+        <div class="logo-thumb" id="logoThumb" aria-hidden="true">J</div>
+        <div class="logo-actions">
+          <button class="btn ghost" type="button" id="btnLogo">Upload logo</button>
+          <button class="btn ghost" type="button" id="btnLogoRemove">Remove</button>
+          <input type="file" id="logoInput" accept="image/png,image/jpeg,image/svg+xml,image/webp" class="sr-only" />
+        </div>
+      </div>
+      <div class="fields">
+        <div class="field full">
+          <label for="bizName">Business or your name</label>
+          <input type="text" id="bizName" placeholder="Northline Studio" autocomplete="organization" />
+        </div>
+        <div class="field">
+          <label for="bizContact">Email · phone</label>
+          <input type="text" id="bizContact" placeholder="hello@yourstudio.com · +1 415 555 0148" />
+        </div>
+        <div class="field">
+          <label for="bizWeb">Website (optional)</label>
+          <input type="text" id="bizWeb" placeholder="yourstudio.com" />
+        </div>
+        <div class="field full">
+          <label for="bizAddr">Address</label>
+          <textarea id="bizAddr" rows="2" placeholder="Street, city, postal code, country"></textarea>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><h2>Client</h2><span class="hint">who the quote is for</span></div>
+      <div class="fields">
+        <div class="field">
+          <label for="cliName">Client or company</label>
+          <input type="text" id="cliName" placeholder="Meridian Coffee Co." />
+        </div>
+        <div class="field">
+          <label for="cliContact">Contact name · email</label>
+          <input type="text" id="cliContact" placeholder="Alex Rivera · alex@meridian.com" />
+        </div>
+        <div class="field full">
+          <label for="cliAddr">Address</label>
+          <textarea id="cliAddr" rows="2" placeholder="Street, city, postal code"></textarea>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><h2>Quote details</h2><span class="hint">number, dates, currency</span></div>
+      <div class="fields">
+        <div class="field">
+          <label for="qNumber">Quote no.</label>
+          <input type="text" id="qNumber" placeholder="Q-2026-0142" />
+        </div>
+        <div class="field">
+          <label for="qCurrency">Currency</label>
+          <select id="qCurrency">
+            <option value="USD">USD — US dollar ($)</option>
+            <option value="EUR">EUR — euro (€)</option>
+            <option value="GBP">GBP — pound sterling (£)</option>
+            <option value="KRW">KRW — Korean won (₩)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="qDate">Issued on</label>
+          <input type="date" id="qDate" />
+        </div>
+        <div class="field">
+          <label for="qValid">Valid until</label>
+          <input type="date" id="qValid" />
+        </div>
+      </div>
+      <p class="mini">Tip: a quote that expires gets answered. 30 days is the usual window.</p>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><h2>Line items</h2><span class="hint">quantity × rate</span></div>
+      <div class="item-head" aria-hidden="true">
+        <span>Description</span><span>Qty</span><span>Rate</span><span>Amount</span><span></span>
+      </div>
+      <div id="items"></div>
+      <div class="items-foot">
+        <button class="btn" type="button" id="btnAdd">＋ Add line</button>
+        <span class="live" id="liveTotal"></span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><h2>Discount &amp; tax</h2><span class="hint">applied after the subtotal</span></div>
+      <div class="split">
+        <div class="field">
+          <label for="discType">Discount type</label>
+          <select id="discType">
+            <option value="percent">Percentage (%)</option>
+            <option value="fixed">Fixed amount</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="discValue">Discount value</label>
+          <input type="number" id="discValue" min="0" step="any" placeholder="0" />
+        </div>
+        <div class="field">
+          <label for="taxLabel">Tax label</label>
+          <input type="text" id="taxLabel" placeholder="Tax" />
+        </div>
+        <div class="field">
+          <label for="taxRate">Tax rate (%)</label>
+          <input type="number" id="taxRate" min="0" step="any" placeholder="0" />
+        </div>
+      </div>
+      <p class="mini">Leave the tax rate at 0 and the tax line disappears from the document.</p>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><h2>Notes &amp; terms</h2><span class="hint">optional</span></div>
+      <div class="split">
+        <div class="field">
+          <label for="qNotes">Notes (timeline, scope)</label>
+          <textarea id="qNotes" rows="3" placeholder="Kickoff within 10 business days of approval. 50% deposit schedules the start date."></textarea>
+        </div>
+        <div class="field">
+          <label for="qTerms">Terms</label>
+          <textarea id="qTerms" rows="3" placeholder="Quote valid 30 days. Prices in USD. Late payments accrue 1.5% per month."></textarea>
+        </div>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button class="btn primary" type="button" id="btnPrint">⎙ Print / Save as PDF</button>
+      <button class="btn ghost" type="button" id="btnSample">Load sample</button>
+      <button class="btn ghost" type="button" id="btnClear">Clear all</button>
+      <span class="spacer"></span>
+      <span class="save-note" id="saveNote">Saved in this browser</span>
+    </div>
+
+  </section>
+
+  <!-- ============ PREVIEW ============ -->
+  <section class="preview-pane" aria-label="Quote preview">
+    <div class="preview-bar">
+      <span><span class="dot" aria-hidden="true"></span>Live preview</span>
+      <span>A4 · print-ready</span>
+    </div>
+    <article class="paper" id="paper"></article>
+    <p class="sr-only" id="liveRegion" aria-live="polite"></p>
+  </section>
+
+</main>
+
+<!-- ============ BOTTOM PROMO ============ -->
+<div class="promo-bottom">
+  <div class="promo-card">
+    <div>
+      <p class="eyebrow">Janice Studio · QuoteCraft Studio</p>
+      <h2>When the quote has to look like it came from a real studio</h2>
+      <p class="sub">
+        This page gives you the numbers and a clean PDF. QuoteCraft Studio is one HTML file you keep —
+        the same numbers carried through the quote, a deposit invoice and a client portal page.
+      </p>
+      <ul>
+        <li>5 print themes, your logo and colour</li>
+        <li>Clean client PDF — no credit line</li>
+        <li>Deposit invoice built from the same numbers</li>
+        <li>Client portal page: status, milestones, approval</li>
+        <li>Quote log with valid-until flags</li>
+        <li>Works offline · $29 once, no subscription</li>
+      </ul>
+    </div>
+    <div class="buy">
+      <a href="https://payhip.com/b/V4whE" target="_blank" rel="noopener">Get QuoteCraft Studio — $29</a>
+      <small>Instant download · commercial use in your own business</small>
+    </div>
+  </div>
+</div>
+
+<!-- ============ GUIDE ============ -->
+<section class="guide">
+  <div class="guide-grid">
+    <div>
+      <h2>How to use it</h2>
+      <ol>
+        <li>Put your studio details in first — they repeat on every quote you make.</li>
+        <li>Add one line per deliverable: <em>1 × Brand identity design</em>, not <em>“design work”</em>.</li>
+        <li>Use the discount field for returning clients or a package deal, and the tax field for VAT, GST or sales tax.</li>
+        <li>Press <strong>Print / Save as PDF</strong> and pick “Save as PDF” as the destination. The file is named after the quote number and client.</li>
+      </ol>
+
+      <h3>What a quote that gets accepted has in it</h3>
+      <p>
+        A price on its own invites a negotiation. A quote answers the four questions a client is actually
+        asking: what exactly is included, when it will be ready, what it costs and how long the price stands.
+        That is why this maker has fixed fields for the valid-until date, the notes and the terms — the parts
+        that stop the follow-up email thread.
+      </p>
+
+      <h3>Price the line, not the hour</h3>
+      <p>
+        Fixed-fee quotes win more often than hourly ones because the client sees a number they can approve.
+        If you work by the hour, enter your hours as the quantity and the hourly rate as the rate — the
+        arithmetic is the same, and the client still sees one final figure.
+      </p>
+
+      <h3>Common questions</h3>
+      <details class="faq" open>
+        <summary>Is this quote maker really free?</summary>
+        <p>Yes. Every calculation, the preview and the print or save-as-PDF output are free and need no account. The only difference in the paid QuoteCraft Studio kit is branding: clean PDF themes, a deposit invoice, a client portal page and no credit line at the foot of the page.</p>
+      </details>
+      <details class="faq">
+        <summary>Does my client data get uploaded anywhere?</summary>
+        <p>No. The page has no server and no analytics call. Your business details, client details and prices are calculated and stored only in your own browser’s local storage, and printing happens on your device.</p>
+      </details>
+      <details class="faq">
+        <summary>How do I turn the quote into a PDF?</summary>
+        <p>Press Print / Save PDF, then choose “Save as PDF” (or “Print to PDF”) as the destination in the print dialog. The page is laid out for A4 with 14 mm margins and the filename is filled from the quote number and client name.</p>
+      </details>
+      <details class="faq">
+        <summary>How is the total calculated?</summary>
+        <p>Each line is quantity multiplied by rate. The lines are added into a subtotal, the discount is taken off the subtotal (as a percentage or a fixed amount, never more than the subtotal), and tax is applied to the discounted amount. The order is printed on the document so a client can follow it.</p>
+      </details>
+      <details class="faq">
+        <summary>Can I use it for Korean won or euros?</summary>
+        <p>Yes. Choose USD, EUR, GBP or KRW at the top of the editor. The whole document switches symbol, separator and decimal places — won is shown without decimals, as it is normally written.</p>
+      </details>
+      <details class="faq">
+        <summary>Does it work offline?</summary>
+        <p>Once the page has loaded, yes: it is a single HTML file with no API calls, so you can keep working with no connection. If you want a version you own permanently on your own computer, that is what the QuoteCraft Studio download is.</p>
+      </details>
+    </div>
+
+    <div>
+      <h2>More free tools</h2>
+      <div class="links">
+        <a href="../kdp-calculator/">KDP Cover &amp; Royalty Calculator <span>spine, 300 DPI, royalties</span></a>
+        <a href="../kr-benefit-calc/">지원금 1분 계산기 <span>실업급여 · 퇴직금</span></a>
+        <a href="../seller-copy-studio/">Seller Copy Studio <span>판매글 · 블로그 초안</span></a>
+        <a href="../">All Janice Studio tools <span>← hub</span></a>
+      </div>
+
+      <h2 style="margin-top:26px">Digital downloads</h2>
+      <div class="links">
+        <a href="https://payhip.com/b/V4whE" target="_blank" rel="noopener">QuoteCraft Studio <span>$29 · offline quote kit</span></a>
+        <a href="https://payhip.com/b/TB6Q3" target="_blank" rel="noopener">Learn Hangul Workbook <span>$6.99 · 51 pages</span></a>
+        <a href="https://payhip.com/JaniceStudio" target="_blank" rel="noopener">Full store <span>Payhip →</span></a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer class="site">
+  <span>© 2026 Janice Studio · Free tools, made with care.</span>
+  <nav aria-label="Footer">
+    <a href="../">Tools</a>
+    <a href="https://payhip.com/JaniceStudio" target="_blank" rel="noopener">Payhip Store</a>
+    <a href="https://janice-note.blogspot.com" target="_blank" rel="noopener">Journal</a>
+  </nav>
+</footer>
+
+<div class="mobile-actions">
+  <button class="btn primary" type="button" id="btnPrintMobile">⎙ Print / Save PDF</button>
+  <button class="btn" type="button" id="btnTop">↑ Top</button>
+</div>
+
+<noscript>
+  <p style="max-width:1400px;margin:16px auto;padding:0 22px;font-size:14px;">
+    This quote maker needs JavaScript to calculate and build the document. Please enable JavaScript and reload.
+  </p>
+</noscript>
+
+<script>
+(function () {
+  "use strict";
+
+  var STORE_KEY = "janice-quote-maker-v1";
+
+  var CURRENCY = {
+    USD: { locale: "en-US", decimals: 2 },
+    EUR: { locale: "de-DE", decimals: 2 },
+    GBP: { locale: "en-GB", decimals: 2 },
+    KRW: { locale: "ko-KR", decimals: 0 }
+  };
+
+  function $(id) { return document.getElementById(id); }
+
+  function num(v) {
+    if (typeof v === "number") { return isFinite(v) ? v : 0; }
+    var n = parseFloat(String(v == null ? "" : v).replace(/,/g, "").replace(/[^0-9.\-]/g, ""));
+    return isFinite(n) ? n : 0;
+  }
+  function round2(n) { return Math.round((n + Number.EPSILON) * 100) / 100; }
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+
+  function fmtMoney(n, curKey) {
+    var c = CURRENCY[curKey] || CURRENCY.USD;
+    var v = isFinite(n) ? n : 0;
+    try {
+      return new Intl.NumberFormat(c.locale, {
+        style: "currency",
+        currency: curKey in CURRENCY ? curKey : "USD",
+        minimumFractionDigits: c.decimals,
+        maximumFractionDigits: c.decimals
+      }).format(v);
+    } catch (e) {
+      return v.toFixed(c.decimals);
+    }
+  }
+
+  function fmtQty(q) {
+    var n = num(q);
+    return String(Math.round(n * 1000) / 1000);
+  }
+
+  function fmtDate(iso) {
+    if (!iso) { return "—"; }
+    var d = new Date(iso + "T00:00:00");
+    if (isNaN(d.getTime())) { return "—"; }
+    try {
+      return d.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
+    } catch (e) {
+      return iso;
+    }
+  }
+
+  function todayISO(offsetDays) {
+    var d = new Date();
+    if (offsetDays) { d.setDate(d.getDate() + offsetDays); }
+    var m = String(d.getMonth() + 1).padStart(2, "0");
+    var day = String(d.getDate()).padStart(2, "0");
+    return d.getFullYear() + "-" + m + "-" + day;
+  }
+
+  /* ---- pure math core (also tested outside the page) ---- */
+  function computeTotals(items, discountType, discountValue, taxRate) {
+    var subtotal = 0;
+    (items || []).forEach(function (it) {
+      subtotal += round2(num(it.qty) * num(it.rate));
+    });
+    subtotal = round2(subtotal);
+
+    var dv = Math.max(0, num(discountValue));
+    var discount = discountType === "fixed" ? dv : subtotal * dv / 100;
+    discount = round2(Math.min(Math.max(discount, 0), subtotal));
+
+    var taxable = round2(subtotal - discount);
+    var tax = round2(taxable * Math.max(0, num(taxRate)) / 100);
+
+    return {
+      subtotal: subtotal,
+      discount: discount,
+      taxable: taxable,
+      tax: tax,
+      total: round2(taxable + tax)
+    };
+  }
+
+  window.__quoteMath = { computeTotals: computeTotals, round2: round2 };
+
+  /* ---- state ---- */
+  var logoData = "";
+
+  function sampleState() {
+    return {
+      biz: {
+        name: "Northline Studio",
+        contact: "hello@northline.studio · +1 415 555 0148",
+        web: "northline.studio",
+        address: "2140 Fillmore Street, Studio B\nSan Francisco, CA 94115"
+      },
+      client: {
+        name: "Meridian Coffee Co.",
+        contact: "Alex Rivera · alex@meridiancoffee.com",
+        address: "480 Brannan Street\nSan Francisco, CA 94107"
+      },
+      meta: {
+        number: "Q-2026-0142",
+        date: todayISO(0),
+        valid: todayISO(30),
+        currency: "USD",
+        taxLabel: "Sales tax"
+      },
+      items: [
+        { desc: "Brand identity design — logo, type, colour", qty: "1", rate: "1800" },
+        { desc: "Landing page design, 5 sections, desktop + mobile", qty: "1", rate: "950" },
+        { desc: "Additional revision round", qty: "2", rate: "75" },
+        { desc: "Stock photography licensing (pass-through)", qty: "4", rate: "25" }
+      ],
+      discountType: "percent",
+      discountValue: "10",
+      taxRate: "8.25",
+      notes: "Kickoff within 10 business days of approval. A 50% deposit schedules the start date; the balance is due on delivery.",
+      terms: "Quote valid until the date above. Prices in USD. Late payments accrue 1.5% per month."
+    };
+  }
+
+  function blankState() {
+    return {
+      biz: { name: "", contact: "", web: "", address: "" },
+      client: { name: "", contact: "", address: "" },
+      meta: {
+        number: "Q-" + new Date().getFullYear() + "-" + String(Math.floor(Math.random() * 9000) + 1000),
+        date: todayISO(0),
+        valid: todayISO(30),
+        currency: "USD",
+        taxLabel: "Tax"
+      },
+      items: [{ desc: "", qty: "1", rate: "" }],
+      discountType: "percent",
+      discountValue: "0",
+      taxRate: "0",
+      notes: "",
+      terms: ""
+    };
+  }
+
+  function applyState(s) {
+    s = s || sampleState();
+    var biz = s.biz || {}, client = s.client || {}, meta = s.meta || {};
+    $("bizName").value = biz.name || "";
+    $("bizContact").value = biz.contact || "";
+    $("bizWeb").value = biz.web || "";
+    $("bizAddr").value = biz.address || "";
+    $("cliName").value = client.name || "";
+    $("cliContact").value = client.contact || "";
+    $("cliAddr").value = client.address || "";
+    $("qNumber").value = meta.number || "";
+    $("qDate").value = meta.date || todayISO(0);
+    $("qValid").value = meta.valid || todayISO(30);
+    $("qCurrency").value = CURRENCY[meta.currency] ? meta.currency : "USD";
+    $("taxLabel").value = meta.taxLabel || "Tax";
+    $("discType").value = s.discountType === "fixed" ? "fixed" : "percent";
+    $("discValue").value = s.discountValue != null ? s.discountValue : "0";
+    $("taxRate").value = s.taxRate != null ? s.taxRate : "0";
+    $("qNotes").value = s.notes || "";
+    $("qTerms").value = s.terms || "";
+
+    var itemsBox = $("items");
+    itemsBox.innerHTML = "";
+    var items = (s.items && s.items.length) ? s.items : [{ desc: "", qty: "1", rate: "" }];
+    items.forEach(function (it) { itemsBox.appendChild(newRow(it)); });
+
+    logoData = s.logo || "";
+    paintLogo();
+    render();
+  }
+
+  function collect() {
+    var rows = [].slice.call(document.querySelectorAll("#items .item-row"));
+    return {
+      biz: { name: $("bizName").value, contact: $("bizContact").value, web: $("bizWeb").value, address: $("bizAddr").value },
+      client: { name: $("cliName").value, contact: $("cliContact").value, address: $("cliAddr").value },
+      meta: {
+        number: $("qNumber").value,
+        date: $("qDate").value,
+        valid: $("qValid").value,
+        currency: $("qCurrency").value,
+        taxLabel: $("taxLabel").value
+      },
+      items: rows.map(function (r) {
+        return {
+          desc: r.querySelector(".i-desc").value,
+          qty: r.querySelector(".i-qty").value,
+          rate: r.querySelector(".i-rate").value
+        };
+      }),
+      discountType: $("discType").value,
+      discountValue: $("discValue").value,
+      taxRate: $("taxRate").value,
+      notes: $("qNotes").value,
+      terms: $("qTerms").value,
+      logo: logoData
+    };
+  }
+
+  /* ---- line item rows ---- */
+  function newRow(item) {
+    var row = document.createElement("div");
+    row.className = "item-row";
+    row.innerHTML =
+      '<input class="i-desc" type="text" placeholder="Service or deliverable" aria-label="Description" />' +
+      '<input class="i-qty" type="number" min="0" step="any" value="1" aria-label="Quantity" />' +
+      '<input class="i-rate" type="number" min="0" step="any" value="0" aria-label="Rate" />' +
+      '<span class="i-amt" aria-hidden="true"></span>' +
+      '<button class="i-del" type="button" aria-label="Remove this line" title="Remove line">×</button>';
+    var qty = row.querySelector(".i-qty");
+    var rate = row.querySelector(".i-rate");
+    qty.value = item && item.qty != null && item.qty !== "" ? item.qty : "1";
+    rate.value = item && item.rate != null && item.rate !== "" ? item.rate : "0";
+    row.querySelector(".i-desc").value = item && item.desc ? item.desc : "";
+    return row;
+  }
+
+  /* ---- logo ---- */
+  function paintLogo() {
+    var thumb = $("logoThumb");
+    if (logoData) {
+      thumb.innerHTML = '<img src="' + logoData.replace(/"/g, "&quot;") + '" alt="Your logo" />';
+    } else {
+      var initial = ($("bizName").value || "J").trim().charAt(0).toUpperCase() || "J";
+      thumb.textContent = initial;
+    }
+  }
+
+  /* ---- render ---- */
+  function render() {
+    var s = collect();
+    var cur = s.meta.currency;
+    var t = computeTotals(s.items, s.discountType, s.discountValue, s.taxRate);
+
+    // per-row amounts in the editor
+    var rows = [].slice.call(document.querySelectorAll("#items .item-row"));
+    rows.forEach(function (r, i) {
+      var it = s.items[i];
+      r.querySelector(".i-amt").textContent = fmtMoney(round2(num(it.qty) * num(it.rate)), cur);
+    });
+
+    // logo monogram follows business name
+    if (!logoData) {
+      var initial = (s.biz.name || "J").trim().charAt(0).toUpperCase() || "J";
+      $("logoThumb").textContent = initial;
+    }
+
+    var bizLines = [];
+    if (s.biz.contact.trim()) { bizLines.push(esc(s.biz.contact.trim())); }
+    if (s.biz.web.trim()) { bizLines.push(esc(s.biz.web.trim())); }
+    if (s.biz.address.trim()) { bizLines.push(esc(s.biz.address.trim()).replace(/\n/g, "<br />")); }
+
+    var logoBox = logoData
+      ? '<div class="lg"><img src="' + logoData.replace(/"/g, "&quot;") + '" alt="" /></div>'
+      : '<div class="lg">' + esc((s.biz.name || "J").trim().charAt(0).toUpperCase() || "J") + '</div>';
+
+    var visible = s.items.filter(function (it) {
+      return it.desc.trim() || num(it.qty) !== 0 || num(it.rate) !== 0;
+    });
+
+    var linesHtml;
+    if (visible.length === 0) {
+      linesHtml = '<div class="empty">No line items yet — add what you are quoting on the left.</div>';
+    } else {
+      linesHtml =
+        '<table class="lines"><thead><tr>' +
+        '<th class="c-n">#</th><th>Description</th>' +
+        '<th class="r c-q">Qty</th><th class="r c-r">Rate</th><th class="r c-a">Amount</th>' +
+        '</tr></thead><tbody>' +
+        s.items.map(function (it, i) {
+          if (!(it.desc.trim() || num(it.qty) !== 0 || num(it.rate) !== 0)) { return ""; }
+          var amount = round2(num(it.qty) * num(it.rate));
+          return '<tr>' +
+            '<td class="c-n">' + (i + 1) + '</td>' +
+            '<td>' + (esc(it.desc.trim()) || '<span style="color:#a49a8f">Untitled line</span>') + '</td>' +
+            '<td class="r c-q">' + fmtQty(it.qty) + '</td>' +
+            '<td class="r c-r">' + fmtMoney(num(it.rate), cur) + '</td>' +
+            '<td class="r c-a">' + fmtMoney(amount, cur) + '</td>' +
+            '</tr>';
+        }).join("") +
+        '</tbody></table>';
+    }
+
+    var taxLabel = (s.meta.taxLabel || "Tax").trim() || "Tax";
+    var taxRateNum = num(s.taxRate);
+    var discLabel = s.discountType === "fixed"
+      ? "Discount"
+      : "Discount (" + fmtQty(s.discountValue) + "%)";
+
+    var totalsRows = '<div class="trow"><span class="k">Subtotal</span><span class="v">' + fmtMoney(t.subtotal, cur) + '</span></div>';
+    if (t.discount > 0) {
+      totalsRows += '<div class="trow disc"><span class="k">' + esc(discLabel) + '</span><span class="v">−' + fmtMoney(t.discount, cur) + '</span></div>';
+    }
+    if (t.discount > 0) {
+      totalsRows += '<div class="trow"><span class="k">Net</span><span class="v">' + fmtMoney(t.taxable, cur) + '</span></div>';
+    }
+    if (taxRateNum > 0) {
+      totalsRows += '<div class="trow"><span class="k">' + esc(taxLabel) + ' <small>(' + fmtQty(taxRateNum) + '%)</small></span><span class="v">' + fmtMoney(t.tax, cur) + '</span></div>';
+    }
+    totalsRows += '<div class="trow total"><span class="k">Total</span><span class="v">' + fmtMoney(t.total, cur) + '</span></div>';
+
+    var notesHtml = "";
+    if (s.notes.trim() || s.terms.trim()) {
+      notesHtml = '<div class="doc-notes">' +
+        (s.notes.trim() ? '<div><div class="lbl">Notes</div><div class="body">' + esc(s.notes.trim()) + '</div></div>' : '') +
+        (s.terms.trim() ? '<div><div class="lbl">Terms</div><div class="body">' + esc(s.terms.trim()) + '</div></div>' : '') +
+        '</div>';
+    }
+
+    var clientLines = "";
+    if (s.client.contact.trim()) { clientLines += esc(s.client.contact.trim()).replace(/\n/g, "<br />") + "<br />"; }
+    clientLines += esc(s.client.address.trim()).replace(/\n/g, "<br />");
+
+    $("paper").innerHTML =
+      '<div class="doc-head">' +
+        '<div class="biz">' + logoBox +
+          '<div>' +
+            '<div class="bn">' + (esc(s.biz.name.trim()) || "Your studio") + '</div>' +
+            '<div class="bc">' + bizLines.join("<br />") + '</div>' +
+          '</div>' +
+        '</div>' +
+        '<div class="doc-meta">' +
+          '<div class="doc-kind">Quotation</div>' +
+          '<table class="meta-tbl">' +
+            '<tr><td>Quote no.</td><td>' + (esc(s.meta.number) || "—") + '</td></tr>' +
+            '<tr><td>Issued</td><td>' + fmtDate(s.meta.date) + '</td></tr>' +
+            '<tr><td>Valid until</td><td>' + fmtDate(s.meta.valid) + '</td></tr>' +
+          '</table>' +
+        '</div>' +
+      '</div>' +
+      '<div class="parties">' +
+        '<div>' +
+          '<div class="lbl">Prepared for</div>' +
+          '<div class="party-name">' + (esc(s.client.name.trim()) || "Client name") + '</div>' +
+          '<div class="party-sub">' + clientLines + '</div>' +
+        '</div>' +
+      '</div>' +
+      linesHtml +
+      '<div class="totals"><div class="totals-in">' + totalsRows + '</div></div>' +
+      notesHtml +
+      '<div class="sign">' +
+        '<div><span>Accepted by</span><i></i></div>' +
+        '<div><span>Date</span><i></i></div>' +
+      '</div>' +
+      '<div class="credit">Prepared with the free Quote &amp; Estimate Maker by Janice Studio · janice799.github.io/janice-studio-tools/quote-maker/</div>';
+
+    $("liveTotal").textContent = "Total " + fmtMoney(t.total, cur);
+    $("liveRegion").textContent = "Total " + fmtMoney(t.total, cur) + " for " + visible.length + " line" + (visible.length === 1 ? "" : "s") + ".";
+  }
+
+  /* ---- persistence ---- */
+  var saveTimer = null;
+  function save() {
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(function () {
+      try {
+        localStorage.setItem(STORE_KEY, JSON.stringify(collect()));
+        $("saveNote").textContent = "Saved in this browser · " + new Date().toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
+      } catch (e) {
+        $("saveNote").textContent = "Couldn’t save (browser storage full)";
+      }
+    }, 400);
+  }
+
+  function load() {
+    try {
+      var raw = localStorage.getItem(STORE_KEY);
+      if (!raw) { return null; }
+      var s = JSON.parse(raw);
+      return s && typeof s === "object" ? s : null;
+    } catch (e) { return null; }
+  }
+
+  /* ---- wiring ---- */
+  function onEdit() { paintLogoIfNeeded(); render(); save(); }
+  var lastBizName = null;
+  function paintLogoIfNeeded() {
+    if (logoData) { return; }
+    var n = $("bizName").value;
+    if (n !== lastBizName) {
+      lastBizName = n;
+      $("logoThumb").textContent = (n || "J").trim().charAt(0).toUpperCase() || "J";
+    }
+  }
+
+  document.querySelector(".editor").addEventListener("input", onEdit);
+  document.querySelector(".editor").addEventListener("change", onEdit);
+
+  $("items").addEventListener("click", function (e) {
+    var btn = e.target.closest(".i-del");
+    if (!btn) { return; }
+    var row = btn.closest(".item-row");
+    var rows = document.querySelectorAll("#items .item-row");
+    if (rows.length <= 1) {
+      row.querySelector(".i-desc").value = "";
+      row.querySelector(".i-qty").value = "1";
+      row.querySelector(".i-rate").value = "0";
+    } else {
+      row.remove();
+    }
+    render(); save();
+  });
+
+  $("btnAdd").addEventListener("click", function () {
+    var row = newRow({ desc: "", qty: "1", rate: "0" });
+    $("items").appendChild(row);
+    row.querySelector(".i-desc").focus();
+    render(); save();
+  });
+
+  $("btnPrint").addEventListener("click", function () { window.print(); });
+  var mobilePrint = $("btnPrintMobile");
+  if (mobilePrint) { mobilePrint.addEventListener("click", function () { window.print(); }); }
+  var topBtn = $("btnTop");
+  if (topBtn) { topBtn.addEventListener("click", function () { window.scrollTo({ top: 0, behavior: "smooth" }); }); }
+
+  $("btnSample").addEventListener("click", function () {
+    applyState(sampleState());
+    save();
+  });
+
+  $("btnClear").addEventListener("click", function () {
+    if (!window.confirm("Clear every field and start a blank quote? The current one is lost.")) { return; }
+    logoData = "";
+    applyState(blankState());
+    save();
+  });
+
+  $("btnLogo").addEventListener("click", function () { $("logoInput").click(); });
+
+  $("logoInput").addEventListener("change", function (e) {
+    var f = e.target.files && e.target.files[0];
+    if (!f) { return; }
+    if (f.size > 400 * 1024) {
+      window.alert("Please use a logo file under 400 KB (PNG, JPG, SVG or WebP).");
+      e.target.value = "";
+      return;
+    }
+    var reader = new FileReader();
+    reader.onload = function () {
+      logoData = String(reader.result || "");
+      paintLogo();
+      render();
+      save();
+    };
+    reader.readAsDataURL(f);
+    e.target.value = "";
+  });
+
+  $("btnLogoRemove").addEventListener("click", function () {
+    logoData = "";
+    paintLogo();
+    render();
+    save();
+  });
+
+  /* PDF filename from quote number + client */
+  var prevTitle = document.title;
+  window.addEventListener("beforeprint", function () {
+    var s = collect();
+    prevTitle = document.title;
+    var bits = ["Quote"];
+    if (s.meta.number.trim()) { bits.push(s.meta.number.trim()); }
+    if (s.client.name.trim()) { bits.push("— " + s.client.name.trim()); }
+    document.title = bits.join(" ");
+  });
+  window.addEventListener("afterprint", function () {
+    document.title = prevTitle;
+  });
+
+  /* ---- boot ---- */
+  var stored = load();
+  applyState(stored || sampleState());
+  if (!stored) { save(); }
+})();
+</script>
+</body>
+</html>
