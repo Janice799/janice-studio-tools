@@ -605,7 +605,7 @@
         <div class="logo-actions">
           <button class="btn ghost" type="button" id="btnLogo">Upload logo</button>
           <button class="btn ghost" type="button" id="btnLogoRemove">Remove</button>
-          <input type="file" id="logoInput" accept="image/png,image/jpeg,image/svg+xml,image/webp" class="sr-only" />
+          <input type="file" id="logoInput" accept="image/png,image/jpeg,image/svg+xml,image/webp" class="sr-only" tabindex="-1" aria-hidden="true" />
         </div>
       </div>
       <div class="fields">
@@ -1133,7 +1133,7 @@
       : '<div class="lg">' + esc((s.biz.name || "J").trim().charAt(0).toUpperCase() || "J") + '</div>';
 
     var visible = s.items.filter(function (it) {
-      return it.desc.trim() || num(it.qty) !== 0 || num(it.rate) !== 0;
+      return it.desc.trim() || num(it.rate) !== 0;
     });
 
     var linesHtml;
@@ -1146,7 +1146,7 @@
         '<th class="r c-q">Qty</th><th class="r c-r">Rate</th><th class="r c-a">Amount</th>' +
         '</tr></thead><tbody>' +
         s.items.map(function (it, i) {
-          if (!(it.desc.trim() || num(it.qty) !== 0 || num(it.rate) !== 0)) { return ""; }
+          if (!(it.desc.trim() || num(it.rate) !== 0)) { return ""; }
           var amount = round2(num(it.qty) * num(it.rate));
           return '<tr>' +
             '<td class="c-n">' + (i + 1) + '</td>' +
