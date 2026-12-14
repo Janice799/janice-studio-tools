@@ -516,7 +516,7 @@
 
     /* mobile sticky actions */
     .mobile-actions { display: none; }
-    @media (max-width: 720px) {
+    @media screen and (max-width: 720px) {
       .mobile-actions {
         display: flex; gap: 8px; position: fixed; left: 0; right: 0; bottom: 0; z-index: 8;
         padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
@@ -1234,6 +1234,7 @@
       try {
         localStorage.setItem(STORE_KEY, JSON.stringify(collect()));
         $("saveNote").textContent = "Saved in this browser · " + new Date().toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
+        setDocTitle();
       } catch (e) {
         $("saveNote").textContent = "Couldn’t save (browser storage full)";
       }
@@ -1332,19 +1333,18 @@
     save();
   });
 
-  /* PDF filename from quote number + client */
-  var prevTitle = document.title;
-  window.addEventListener("beforeprint", function () {
+  /* The tab title (and therefore the PDF file name) follows the quote */
+  var BASE_TITLE = document.title;
+  function setDocTitle() {
     var s = collect();
-    prevTitle = document.title;
-    var bits = ["Quote"];
+    var bits = [];
     if (s.meta.number.trim()) { bits.push(s.meta.number.trim()); }
-    if (s.client.name.trim()) { bits.push("— " + s.client.name.trim()); }
-    document.title = bits.join(" ");
-  });
-  window.addEventListener("afterprint", function () {
-    document.title = prevTitle;
-  });
+    if (s.client.name.trim()) { bits.push(s.client.name.trim()); }
+    document.title = bits.length
+      ? "Quote " + bits.join(" — ") + " · Free Quote Maker"
+      : BASE_TITLE;
+  }
+  window.addEventListener("beforeprint", setDocTitle);
 
   /* ---- boot ---- */
   var stored = load();
