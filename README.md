@@ -15,6 +15,10 @@ No sign-up, no server, no API keys — every calculation runs in the visitor's b
 The landing page (`/`) also links the Janice Studio digital store on Payhip
 ([store](https://payhip.com/JaniceStudio) · [QuoteCraft Studio $29](https://payhip.com/b/V4whE) · [Learn Hangul workbook $6.99](https://payhip.com/b/TB6Q3) · [The Cozy Collection $9.99](https://payhip.com/b/9eBY5)).
 
+Both the hub and the quote maker carry a "Need a custom calculator or web tool?" link to the
+Fiverr gig ([fiverr.com/s/VroV4Nm](https://www.fiverr.com/s/VroV4Nm)) and share images in `og/`
+(1200×630, referenced by Open Graph and Twitter card tags).
+
 ## Structure
 
 ```
@@ -23,6 +27,7 @@ quote-maker/             tool 0 — free quote &amp; estimate maker (funnel to Q
 kdp-calculator/          tool 1
 kr-benefit-calc/         tool 2
 seller-copy-studio/      tool 3
+og/                      Open Graph / Twitter share images (1200x630)
 .nojekyll                serve files as-is on GitHub Pages
 ```
 
