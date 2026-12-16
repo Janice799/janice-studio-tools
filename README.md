@@ -1,5 +1,7 @@
 # Janice Studio — Free Web Tools
 
+[![NoLogin Verified](https://nologin.tools/badges/flat.svg)](https://nologin.tools/badge/janice799-github-io-janice-studio-tools-quote-maker "Verified by NoLoginTools.org")
+
 Three free, browser-only tools for KDP self-publishers and online sellers.
 No sign-up, no server, no API keys — every calculation runs in the visitor's browser.
 
