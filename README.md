@@ -29,6 +29,7 @@ quote-maker/             tool 0 — free quote &amp; estimate maker (funnel to Q
 kdp-calculator/          tool 1
 kr-benefit-calc/         tool 2
 seller-copy-studio/      tool 3
+landing-sample/          demo landing page (Kite) — hand-coded sample for the Fiverr landing-page gig
 og/                      Open Graph / Twitter share images (1200x630)
 .nojekyll                serve files as-is on GitHub Pages
 ```
