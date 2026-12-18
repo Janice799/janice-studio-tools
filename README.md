@@ -19,7 +19,9 @@ The landing page (`/`) also links the Janice Studio digital store on Payhip
 
 Both the hub and the quote maker carry a "Need a custom calculator or web tool?" link to the
 Fiverr gig ([fiverr.com/s/VroV4Nm](https://www.fiverr.com/s/VroV4Nm)) and share images in `og/`
-(1200×630, referenced by Open Graph and Twitter card tags).
+(1200×630, referenced by Open Graph and Twitter card tags). The hub's Fiverr section also carries a
+second card for the web-scraping gig ([fiverr.com/s/Q2NLaw1](https://www.fiverr.com/s/Q2NLaw1)):
+clean HTML/Excel data extraction from public web pages.
 
 ## Structure
 
