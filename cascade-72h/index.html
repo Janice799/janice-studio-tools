@@ -812,7 +812,7 @@ function tapNode(st, i) {
   Sound.repair(st.repairStreak);
   fxRing(st, p.x, p.y, lay.nr + 2, lay.nr + 32, COL.green, 0.42, 3);
   fxBurst(st, p.x, p.y, 7, COL.green, 170, { life: 0.4, size: 2.2, spMin: 60, spMax: 190, kind: 'spark' });
-  fxPopup(st, p.x + (st.rng() - 0.5) * 16, p.y - lay.nr - 6, '+' + Math.round(healed), COL.green, 19, { vy: -52, life: 0.7 });
+  fxPopup(st, p.x + (st.rng() - 0.5) * 16, p.y - lay.nr - 20, '+' + Math.round(healed), COL.green, 19, { vy: -48, life: 0.7 });
   addShake(st, 1.0);
   addCombo(st);
   addCharge(st, CHG.tap * comboMult(st));
@@ -911,14 +911,14 @@ function activatePulse(st) {
       if (n.h >= CRISIS) n.wasCrisis = false;
       fxRing(st, p.x, p.y, lay.nr + 2, lay.nr + 54, COL.cyan, 0.6, 3.5);
       fxBurst(st, p.x, p.y, 10, COL.cyan, 190, { life: 0.55, size: 2.4, kind: 'spark' });
-      fxPopup(st, p.x, p.y - lay.nr - 8, '+' + Math.round(add), COL.cyan, 18, { vy: -46, life: 0.8 });
+      fxPopup(st, p.x, p.y - lay.nr - 20, '+' + Math.round(add), COL.cyan, 18, { vy: -46, life: 0.8 });
     } else {
       n.alive = true; n.collapsed = false; n.h = PULSE_REVIVE; n.infected = 0; n.glitch = 0;
       n.flash = 1; n.tapScale = 1; n.wasCrisis = true; n.virusT = 0;
       st.collapsed = Math.max(0, st.collapsed - 1);
       fxRing(st, p.x, p.y, lay.nr + 2, lay.nr + 74, COL.gold, 0.75, 4);
       fxBurst(st, p.x, p.y, 18, COL.gold, 250, { life: 0.7, size: 2.6, kind: 'spark' });
-      fxPopup(st, p.x, p.y - lay.nr - 8, '⚡', COL.gold, 24, { vy: -40, life: 0.9 });
+      fxPopup(st, p.x, p.y - lay.nr - 24, '⚡', COL.gold, 24, { vy: -40, life: 0.9 });
     }
   }
   st.slowT = 1.5;
@@ -949,7 +949,8 @@ function damageNode(st, idx, amount, type) {
   if (n.h <= 0) { n.h = 0; collapseNode(st, idx); return; }
   const p = nodePx(idx);
   const col = PACKET_COL[type] || COL.coral;
-  fxPopup(st, p.x + (st.rng() - 0.5) * 14, p.y + 4, '-' + Math.max(1, Math.round(amount)), col, 17, { vy: 36, life: 0.65 });
+  const side = st.rng() < 0.5 ? -1 : 1;
+  fxPopup(st, p.x + side * (V.layout.nr + 20), p.y + (st.rng() - 0.5) * 10, '-' + Math.max(1, Math.round(amount)), col, 17, { vy: 28, life: 0.65 });
   fxBurst(st, p.x, p.y, 6, col, 150, { life: 0.35, size: 2.2, kind: 'spark' });
 }
 
