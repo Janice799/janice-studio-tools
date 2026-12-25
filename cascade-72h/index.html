@@ -1,0 +1,2951 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0b0f17">
+<title>연쇄: 72시간 — CASCADE: 72H</title>
+<meta name="description" content="전기가 끊긴 첫 6시간. 8개 인프라 노드의 연쇄를 막는 턴제 시뮬레이션. 오프라인 단일 파일, 72시간 · 12턴.">
+<style>
+/* ==========================================================================
+   CASCADE: 72H — styles (obsidian slate, restrained cyan / amber / coral)
+   ========================================================================== */
+:root {
+  --bg: #0b0f17;
+  --ink: #e9eff8;
+  --ink-2: #a3b2c7;
+  --ink-3: #6b7b91;
+  --line: rgba(148, 178, 214, .14);
+  --line-strong: rgba(148, 178, 214, .26);
+  --teal: #45e0c8;
+  --amber: #f5b942;
+  --coral: #ff6b4a;
+  --rose: #c2607f;
+  --blue: #7aa7ff;
+  --violet: #c79bff;
+  --font-sans: "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", "Noto Sans CJK KR", "Malgun Gothic", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "SF Mono", ui-monospace, "JetBrains Mono", "Cascadia Mono", Menlo, Consolas, "Liberation Mono", "Noto Sans Mono CJK KR", monospace;
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; min-height: 100vh; color: var(--ink); background: var(--bg);
+  font-family: var(--font-sans); line-height: 1.45; overflow-x: hidden;
+  -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
+}
+button { color: inherit; }
+a { color: inherit; }
+:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; border-radius: 6px; }
+::selection { background: rgba(69, 224, 200, .28); }
+
+.bg-layer { position: fixed; inset: 0; z-index: -2; pointer-events: none;
+  background:
+    radial-gradient(1100px 600px at 12% -10%, rgba(69, 224, 200, .10), transparent 62%),
+    radial-gradient(900px 520px at 100% 0%, rgba(74, 120, 255, .09), transparent 60%),
+    radial-gradient(900px 620px at 50% 115%, rgba(255, 107, 74, .07), transparent 62%),
+    #0b0f17;
+}
+.bg-layer::after { content: ''; position: absolute; inset: 0;
+  background-image: linear-gradient(rgba(148, 178, 214, .05) 1px, transparent 1px), linear-gradient(90deg, rgba(148, 178, 214, .05) 1px, transparent 1px);
+  background-size: 46px 46px;
+  -webkit-mask-image: radial-gradient(ellipse 95% 70% at 50% 18%, #000 25%, transparent 100%);
+  mask-image: radial-gradient(ellipse 95% 70% at 50% 18%, #000 25%, transparent 100%);
+}
+
+/* tier colour variables */
+.n-stable { --tier: #45e0c8; --core: #0d2a2a; }
+.n-caution { --tier: #f5b942; --core: #2e2410; }
+.n-crisis { --tier: #ff6b4a; --core: #351710; }
+.n-offline { --tier: #c2607f; --core: #24101a; }
+.t-stable { color: #45e0c8; background: rgba(69, 224, 200, .10); border: 1px solid rgba(69, 224, 200, .30); }
+.t-caution { color: #f5b942; background: rgba(245, 185, 66, .10); border: 1px solid rgba(245, 185, 66, .32); }
+.t-crisis { color: #ff8f76; background: rgba(255, 107, 74, .12); border: 1px solid rgba(255, 107, 74, .36); }
+.t-offline { color: #e39ab0; background: rgba(194, 96, 127, .14); border: 1px solid rgba(194, 96, 127, .42); }
+
+/* ============================ top bar ============================ */
+.topbar { position: sticky; top: 0; z-index: 40; height: 54px; display: flex; align-items: center; justify-content: space-between;
+  padding: 0 24px; background: rgba(11, 15, 23, .74); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border-bottom: 1px solid var(--line); }
+.brand { display: inline-flex; align-items: center; gap: 10px; background: none; border: 0; padding: 4px 2px; cursor: pointer; font-family: inherit; }
+.brand-mark { width: 28px; height: 28px; color: var(--teal); filter: drop-shadow(0 0 8px rgba(69, 224, 200, .55)); display: inline-flex; }
+.brand-mark svg { width: 100%; height: 100%; }
+.brand-text { display: inline-flex; align-items: baseline; gap: 9px; }
+#brand-main { font-size: 16.5px; font-weight: 800; letter-spacing: -.02em; color: var(--ink); }
+#brand-sub { font-family: var(--font-mono); font-size: 9.5px; letter-spacing: .24em; color: var(--ink-3); }
+.topbar-right { display: flex; align-items: center; gap: 10px; }
+.ghost-btn { padding: 7px 13px; border-radius: 999px; border: 1px solid var(--line); background: rgba(255, 255, 255, .025); color: var(--ink-2); font-size: 12px; font-weight: 600; cursor: pointer; font-family: inherit; transition: all .18s; }
+.ghost-btn:hover { border-color: var(--line-strong); color: var(--ink); }
+.lang-toggle { display: inline-flex; padding: 2px; border-radius: 999px; border: 1px solid var(--line); background: rgba(255, 255, 255, .03); }
+.lang-toggle button { padding: 4px 10px; border-radius: 999px; border: 0; background: transparent; color: var(--ink-2); font-family: var(--font-mono); font-size: 10.5px; font-weight: 700; letter-spacing: .08em; cursor: pointer; transition: all .18s; }
+.lang-toggle button.on { background: var(--ink); color: #0b0f17; }
+
+/* ============================ screens ============================ */
+#app { min-height: calc(100vh - 54px); }
+.screen { max-width: 1280px; margin: 0 auto; padding: 20px 24px 30px; animation: screenIn .38s cubic-bezier(.2, .8, .2, 1); }
+@keyframes screenIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.screen-play { padding: 10px 24px 14px; }
+.screen-result { padding: 14px 24px 26px; }
+
+/* ============================ title ============================ */
+.hero { display: grid; grid-template-columns: 1.12fr .88fr; gap: 20px; align-items: center; padding: 6px 0 2px; }
+.eyebrow { display: inline-flex; align-items: center; gap: 8px; font-family: var(--font-mono); font-size: 10.5px; letter-spacing: .2em; color: var(--ink-2); text-transform: uppercase; }
+.pulse-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--teal); animation: dotPulse 2.4s infinite; }
+@keyframes dotPulse { 0% { box-shadow: 0 0 0 0 rgba(69, 224, 200, .55); } 70% { box-shadow: 0 0 0 9px rgba(69, 224, 200, 0); } 100% { box-shadow: 0 0 0 0 rgba(69, 224, 200, 0); } }
+.hero-title { font-size: clamp(44px, 6.4vw, 84px); font-weight: 800; letter-spacing: -.05em; line-height: .98; margin: 12px 0 8px;
+  background: linear-gradient(180deg, #ffffff 15%, #9fbdd4 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.hero-title .colon { -webkit-text-fill-color: var(--teal); color: var(--teal); margin: 0 .04em; }
+.hero-alt { font-family: var(--font-mono); font-size: 12.5px; letter-spacing: .42em; color: var(--teal); opacity: .9; margin-bottom: 14px; text-transform: uppercase; }
+.hero-hook { font-size: clamp(16px, 1.8vw, 21px); line-height: 1.5; color: #d6e1ef; font-weight: 500; letter-spacing: -.01em; margin: 0 0 14px; word-break: keep-all; }
+.hero-meta { display: flex; flex-wrap: wrap; gap: 7px; list-style: none; padding: 0; margin: 0; }
+.hero-meta li { font-family: var(--font-mono); font-size: 11px; padding: 5px 11px; border: 1px solid var(--line); border-radius: 999px; color: var(--ink-2); background: rgba(255, 255, 255, .025); }
+.hero-visual { position: relative; }
+.hero-net { width: 100%; max-width: 470px; height: auto; display: block; margin-left: auto; }
+.hero-visual-tag { position: absolute; right: 4px; bottom: 0; font-family: var(--font-mono); font-size: 9.5px; letter-spacing: .12em; color: var(--ink-3); }
+
+/* svg graph shared */
+.graph { width: 100%; height: auto; display: block; overflow: visible; }
+.edge .edge-base { fill: none; stroke-linecap: round; transition: stroke .3s; }
+.edge .edge-flow { fill: none; stroke-linecap: round; stroke-dasharray: 2 14; animation: dashmove var(--flow, 7s) linear infinite; }
+@keyframes dashmove { from { stroke-dashoffset: 0; } to { stroke-dashoffset: -64; } }
+.edge.e-stable .edge-base { stroke: rgba(120, 196, 214, .22); }
+.edge.e-stable .edge-flow { stroke: rgba(150, 232, 236, .42); }
+.edge.e-caution .edge-base { stroke: rgba(245, 185, 66, .32); }
+.edge.e-caution .edge-flow { stroke: rgba(245, 185, 66, .82); }
+.edge.e-crisis .edge-base { stroke: rgba(255, 107, 74, .42); }
+.edge.e-crisis .edge-flow { stroke: rgba(255, 124, 92, .95); }
+.edge.e-offline .edge-base { stroke: rgba(194, 96, 127, .42); stroke-dasharray: 2 5; }
+.edge.e-offline .edge-flow { stroke: rgba(194, 96, 127, .2); animation: none; }
+.edge.hot .edge-base { stroke: var(--coral); filter: drop-shadow(0 0 6px rgba(255, 107, 74, .8)); }
+.edge.hot .edge-flow { stroke: #ffe0d6; animation-duration: 1.1s; }
+
+.node .node-halo { fill: var(--tier); opacity: .10; filter: blur(7px); transition: opacity .3s; }
+.node .node-core { fill: var(--core); stroke: color-mix(in srgb, var(--tier) 58%, transparent); stroke-width: 1.2; transition: stroke .3s; }
+.node .node-ring-bg { fill: none; stroke: rgba(148, 178, 214, .15); stroke-width: 3; }
+.node .node-ring { fill: none; stroke: var(--tier); stroke-width: 3; stroke-linecap: round; filter: drop-shadow(0 0 4px color-mix(in srgb, var(--tier) 55%, transparent)); transition: stroke .3s; }
+.node .node-ic { fill: none; stroke: var(--tier); stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; color: var(--tier); }
+.node .node-pct { font-family: var(--font-mono); font-weight: 700; fill: #f2f7fd; letter-spacing: -.03em; pointer-events: none; }
+.node .node-label { font-family: var(--font-sans); font-weight: 700; fill: #c3d1e3; letter-spacing: -.01em; pointer-events: none; }
+.node .node-warn circle { fill: #0b0f17; stroke: var(--amber); stroke-width: 1.5; }
+.node .node-warn text { fill: var(--amber); font-family: var(--font-mono); font-weight: 800; }
+.node.is-off .node-pct { fill: #ecc5d1; }
+.node.sel .node-label { fill: #fff; }
+.node.sel .node-ring-bg { stroke: rgba(233, 239, 248, .55); }
+.node.warned .node-halo { animation: warnPulse 1.9s ease-in-out infinite; }
+@keyframes warnPulse { 0%, 100% { opacity: .10; } 50% { opacity: .46; } }
+.node.warned .node-ring-bg { stroke: rgba(245, 185, 66, .6); stroke-dasharray: 3 4; }
+.hero-net .node, .hero-net .edge { pointer-events: none; }
+
+/* how to play */
+.how { display: flex; gap: 16px; align-items: stretch; margin: 10px 0 18px; padding: 12px 16px; border: 1px solid var(--line); border-radius: 14px; background: rgba(255, 255, 255, .02); }
+.how-label { flex: 0 0 auto; font-family: var(--font-mono); font-size: 10.5px; letter-spacing: .14em; color: var(--ink-3); font-weight: 700; text-transform: uppercase; padding-top: 3px; width: 66px; }
+.how-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; list-style: none; margin: 0; padding: 0; flex: 1; min-width: 0; }
+.how-steps li { display: flex; gap: 10px; align-items: flex-start; }
+.how-num { flex: 0 0 auto; font-family: var(--font-mono); font-size: 11px; font-weight: 700; color: var(--teal); border: 1px solid rgba(69, 224, 200, .35); border-radius: 8px; padding: 2px 6px; background: rgba(69, 224, 200, .08); }
+.how-steps b { display: block; font-size: 13.5px; margin-bottom: 2px; }
+.how-steps p { margin: 0; font-size: 12px; line-height: 1.5; color: var(--ink-2); word-break: keep-all; }
+
+.sec-head { display: flex; align-items: baseline; gap: 12px; margin: 14px 0 10px; }
+.sec-head h2 { font-size: 21px; font-weight: 800; letter-spacing: -.02em; margin: 0; }
+.sec-sub { font-family: var(--font-mono); font-size: 10.5px; letter-spacing: .22em; color: var(--ink-3); }
+
+.scn-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 13px; }
+.scn-card { position: relative; text-align: left; display: flex; flex-direction: column; gap: 5px; padding: 15px 16px 13px; border-radius: 16px; border: 1px solid var(--line);
+  background: linear-gradient(180deg, rgba(21, 30, 47, .74), rgba(13, 19, 32, .8)); color: var(--ink); cursor: pointer; overflow: hidden; font-family: inherit;
+  transition: transform .25s cubic-bezier(.2, .8, .2, 1), border-color .25s, box-shadow .25s; }
+.scn-card::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 2px; background: linear-gradient(90deg, var(--scn-accent), transparent 72%); opacity: .6; }
+.scn-card:hover { transform: translateY(-3px); border-color: color-mix(in srgb, var(--scn-accent) 55%, transparent);
+  box-shadow: 0 18px 42px -20px rgba(0, 0, 0, .85), 0 0 44px -20px var(--scn-accent); }
+.scn-top { display: flex; justify-content: space-between; align-items: center; }
+.scn-glyph { width: 36px; height: 36px; display: grid; place-items: center; border-radius: 10px; border: 1px solid color-mix(in srgb, var(--scn-accent) 38%, transparent); color: var(--scn-accent); background: color-mix(in srgb, var(--scn-accent) 10%, transparent); }
+.scn-glyph .ic { width: 20px; height: 20px; }
+.scn-code { font-family: var(--font-mono); font-size: 9.5px; letter-spacing: .16em; color: var(--ink-3); }
+.scn-name { font-size: 19px; font-weight: 800; letter-spacing: -.02em; margin-top: 3px; line-height: 1.2; }
+.scn-sub { font-size: 11.5px; color: var(--ink-2); }
+.scn-hook { margin: 3px 0 6px; font-size: 12.5px; line-height: 1.5; color: #c8d5e6; flex: 1; word-break: keep-all; }
+.scn-foot { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding-top: 9px; border-top: 1px dashed var(--line); font-size: 11.5px; color: var(--ink-2); }
+.scn-first b { color: var(--ink); }
+.scn-go { display: inline-flex; align-items: center; gap: 5px; color: var(--ink); font-weight: 700; font-size: 11.5px; white-space: nowrap; }
+.scn-go i { font-style: normal; font-size: 8px; color: var(--scn-accent); transition: transform .2s; }
+.scn-card:hover .scn-go i { transform: translateX(3px); }
+.scn-card.is-daily { background: linear-gradient(180deg, rgba(38, 32, 14, .5), rgba(15, 19, 30, .82)); }
+
+.fixed-disclaimer { display: flex; gap: 8px; align-items: flex-start; margin: 16px 0 0; font-size: 11.5px; color: var(--ink-3); line-height: 1.5; word-break: keep-all; }
+.fd-mark { flex: 0 0 auto; width: 16px; height: 16px; border-radius: 50%; border: 1px solid var(--line-strong); display: inline-grid; place-items: center; font-size: 9.5px; font-weight: 700; color: var(--ink-2); margin-top: 1px; }
+.site-foot { display: flex; justify-content: space-between; gap: 12px; margin-top: 10px; font-size: 11px; color: var(--ink-3); flex-wrap: wrap; }
+.last-run { color: var(--ink-2); }
+
+/* ============================ play screen ============================ */
+.play-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 5px; flex-wrap: wrap; }
+.ph-left, .ph-right { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.scn-pill { display: inline-flex; align-items: center; gap: 6px; padding: 3px 11px 3px 8px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--scn-accent) 42%, transparent); background: color-mix(in srgb, var(--scn-accent) 11%, transparent); font-size: 12px; font-weight: 700; white-space: nowrap; }
+.scn-pill .ic { width: 14px; height: 14px; color: var(--scn-accent); }
+.seed-pill { font-family: var(--font-mono); font-size: 10.5px; padding: 3px 9px; border-radius: 999px; border: 1px solid var(--line); color: var(--ink-2); background: rgba(255, 255, 255, .02); white-space: nowrap; }
+.seed-pill.alt { color: var(--ink-2); border-style: dashed; }
+.stat-pill { font-family: var(--font-mono); font-size: 10.5px; padding: 3px 9px; border-radius: 999px; border: 1px solid var(--line); color: var(--ink-2); background: rgba(255, 255, 255, .02); white-space: nowrap; }
+.stat-pill b { color: var(--ink); font-weight: 700; margin-left: 2px; }
+
+.clock-row { display: flex; align-items: center; gap: 12px; margin-bottom: 7px; }
+.clock-now { display: flex; align-items: baseline; gap: 1px; font-family: var(--font-mono); line-height: 1; }
+.clock-k { font-size: 14px; color: var(--ink-3); font-weight: 700; }
+.clock-num { font-size: 36px; font-weight: 800; letter-spacing: -.03em; color: #fff; }
+.clock-h { font-size: 15px; color: var(--ink-2); font-weight: 600; }
+.clock-sub { font-size: 11.5px; color: var(--ink-2); border-left: 1px solid var(--line); padding-left: 10px; white-space: nowrap; }
+.clock-sub b { color: var(--ink); }
+.clock-mid { flex: 1; min-width: 0; }
+.phase-row { display: flex; gap: 5px; margin-bottom: 4px; flex-wrap: wrap; }
+.phase-chip { display: inline-flex; align-items: baseline; gap: 5px; font-family: var(--font-mono); font-size: 9.5px; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--line); color: var(--ink-3); white-space: nowrap; }
+.phase-chip i { font-style: normal; opacity: .65; font-size: 9px; }
+.phase-chip.past { color: var(--ink-2); border-color: var(--line-strong); }
+.phase-chip.on { color: #0b0f17; background: var(--ink); border-color: var(--ink); font-weight: 700; }
+.ticks { display: flex; gap: 3px; }
+.tick { flex: 1; height: 4px; border-radius: 3px; background: rgba(148, 178, 214, .15); }
+.tick.done { background: rgba(69, 224, 200, .6); }
+.tick.now { background: var(--ink); box-shadow: 0 0 10px rgba(233, 239, 248, .65); }
+.tick.brk { margin-left: 6px; }
+
+.play-grid { display: grid; grid-template-columns: minmax(0, 1.18fr) minmax(0, .82fr); gap: 14px; align-items: start; }
+.panel { position: relative; background: linear-gradient(180deg, rgba(19, 27, 43, .82), rgba(12, 18, 30, .78)); border: 1px solid var(--line); border-radius: 18px;
+  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 24px 60px -30px rgba(0, 0, 0, .8), inset 0 1px 0 rgba(255, 255, 255, .045); padding: 12px 14px; }
+.graph-panel { padding-bottom: 10px; }
+.panel-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 3px; }
+.panel-head h3 { margin: 0; font-size: 12.5px; font-weight: 700; letter-spacing: .01em; }
+.panel-hint { font-size: 10.5px; color: var(--ink-3); text-align: right; }
+.graph-box { position: relative; }
+.fx-layer { position: absolute; inset: 0; pointer-events: none; z-index: 5; }
+
+.legend-row { display: flex; gap: 12px; align-items: center; margin: 0 0 7px; flex-wrap: wrap; }
+.lg-item { display: inline-flex; align-items: center; gap: 5px; font-size: 10.5px; color: var(--ink-2); }
+.lg-item i { width: 7px; height: 7px; border-radius: 50%; background: #45e0c8; }
+.lg-item em { font-style: normal; font-family: var(--font-mono); font-size: 9.5px; color: var(--ink-3); }
+.lg-item.t-stable i { background: #45e0c8; }
+.lg-item.t-caution i { background: #f5b942; }
+.lg-item.t-crisis i { background: #ff6b4a; }
+.lg-item.t-offline i { background: #c2607f; }
+
+/* inspector */
+.inspector { border: 1px solid var(--line); border-radius: 12px; background: rgba(9, 14, 24, .56); padding: 9px 12px 10px; margin-bottom: 8px; }
+.insp-head { display: flex; align-items: center; gap: 9px; }
+.insp-glyph { flex: 0 0 auto; width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center; color: var(--tier); border: 1px solid color-mix(in srgb, var(--tier) 45%, transparent); background: color-mix(in srgb, var(--tier) 12%, transparent); }
+.insp-glyph .ic { width: 17px; height: 17px; }
+.insp-title b { font-size: 14.5px; font-weight: 800; }
+.insp-en { font-family: var(--font-mono); font-size: 9.5px; color: var(--ink-3); margin-left: 7px; letter-spacing: .08em; text-transform: uppercase; }
+.insp-now { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+.insp-val { font-family: var(--font-mono); font-size: 21px; font-weight: 800; color: var(--tier); line-height: 1; }
+.insp-val i { font-style: normal; font-size: 11px; opacity: .7; margin-left: 1px; }
+.tier-tag { font-family: var(--font-mono); font-size: 10px; padding: 2px 8px; border-radius: 999px; font-weight: 700; font-style: normal; white-space: nowrap; }
+.insp-desc { margin: 5px 0 7px; font-size: 11px; line-height: 1.45; color: var(--ink-2); word-break: keep-all; }
+.insp-grid { display: grid; grid-template-columns: 1fr 1fr 1.28fr; gap: 10px; align-items: start; }
+.insp-col h5 { margin: 0 0 4px; font-size: 9.5px; font-weight: 700; color: var(--ink-3); letter-spacing: .05em; text-transform: uppercase; display: flex; justify-content: space-between; gap: 6px; }
+.insp-col h5 em { font-style: normal; font-family: var(--font-mono); color: var(--ink-2); letter-spacing: 0; }
+.insp-link { display: inline-flex; gap: 4px; align-items: baseline; padding: 1.5px 6px; margin: 0 3px 3px 0; border-radius: 6px; border: 1px solid var(--line); background: rgba(255, 255, 255, .025); color: var(--ink-2); font-size: 10.5px; cursor: pointer; font-family: inherit; transition: all .15s; }
+.insp-link:hover { border-color: var(--line-strong); color: var(--ink); }
+.insp-link i { font-style: normal; font-family: var(--font-mono); font-size: 9px; color: var(--ink-3); }
+.insp-next .fc-row { display: flex; justify-content: space-between; gap: 8px; font-size: 10.5px; padding: 1px 0; color: var(--ink-2); line-height: 1.45; }
+.fc-row b { font-family: var(--font-mono); font-weight: 700; color: var(--ink); white-space: nowrap; }
+.fc-row b.neg { color: #ff8f76; }
+.fc-row.pos-row b { color: var(--teal); }
+.fc-row.dim { opacity: .72; }
+.fc-row i { font-style: normal; color: var(--ink-3); font-family: var(--font-mono); font-size: 9px; }
+.insp-next .fc-total { border-top: 1px dashed var(--line); margin-top: 3px; padding-top: 3px; color: var(--ink); }
+
+.log-panel { border-top: 1px solid var(--line); padding-top: 7px; }
+.log-head { font-size: 9.5px; letter-spacing: .08em; color: var(--ink-3); font-weight: 700; text-transform: uppercase; margin-bottom: 3px; }
+.log-list { list-style: none; margin: 0; padding: 0; max-height: 74px; overflow-y: auto; scrollbar-width: thin; scrollbar-color: rgba(148, 178, 214, .25) transparent; }
+.log-item { display: flex; gap: 7px; align-items: baseline; font-size: 10.5px; line-height: 1.5; color: var(--ink-2); padding: 1px 0; font-family: var(--font-mono); word-break: keep-all; overflow-wrap: anywhere; }
+.log-item i { flex: 0 0 auto; width: 5px; height: 5px; border-radius: 50%; background: var(--ink-3); transform: translateY(-2px); }
+.log-item.lg-card i { background: var(--teal); }
+.log-item.lg-shock i { background: var(--amber); }
+.log-item.lg-cascade i { background: var(--coral); }
+.log-item.lg-brace i { background: var(--teal); }
+.log-item.lg-neglect i { background: var(--coral); }
+.log-item.lg-collapse i { background: var(--rose); }
+.log-empty { font-size: 10.5px; color: var(--ink-3); list-style: none; }
+
+/* turn panel */
+.turn-panel { display: flex; flex-direction: column; gap: 8px; }
+.flash-card { position: relative; overflow: hidden; border-radius: 12px; padding: 9px 12px 9px 14px; border: 1px solid var(--line); background: linear-gradient(135deg, rgba(255, 255, 255, .045), rgba(255, 255, 255, .015)); }
+.flash-card::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: linear-gradient(180deg, var(--teal), rgba(69, 224, 200, 0)); }
+.flash-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; font-family: var(--font-mono); font-size: 9.5px; letter-spacing: .06em; color: var(--ink-3); }
+.flash-k { display: inline-flex; align-items: center; gap: 6px; color: var(--teal); font-weight: 700; }
+.flash-k i { width: 5px; height: 5px; border-radius: 50%; background: var(--teal); animation: dotPulse 1.8s infinite; }
+.flash-text { margin: 0 0 6px; font-size: 13px; line-height: 1.55; color: #e4edf9; font-weight: 500; word-break: keep-all; }
+.flash-ev { font-size: 10px; color: var(--ink-3); line-height: 1.4; border-top: 1px dashed var(--line); padding-top: 4px; word-break: keep-all; }
+
+.warn-box { border-radius: 12px; border: 1px solid var(--line); padding: 6px 10px 7px; background: rgba(9, 14, 24, .4); }
+.warn-box.has { border-color: rgba(245, 185, 66, .34); background: rgba(245, 185, 66, .055); }
+.warn-head { display: flex; align-items: center; gap: 6px; font-size: 10.5px; font-weight: 700; color: var(--ink-2); letter-spacing: .02em; }
+.warn-box.has .warn-head { color: var(--amber); }
+.warn-head .ic { width: 13px; height: 13px; }
+.warn-chips { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 4px; }
+.warn-chip { display: inline-flex; align-items: baseline; gap: 5px; padding: 2px 8px; border-radius: 8px; border: 1px solid rgba(245, 185, 66, .35); background: rgba(245, 185, 66, .1); color: var(--ink); font-size: 11px; cursor: pointer; font-family: inherit; transition: box-shadow .15s; }
+.warn-chip b { font-family: var(--font-mono); font-weight: 700; }
+.warn-chip i { font-style: normal; font-family: var(--font-mono); font-size: 10px; color: var(--amber); }
+.warn-chip.t-crisis { border-color: rgba(255, 107, 74, .48); background: rgba(255, 107, 74, .12); }
+.warn-chip.t-crisis i { color: #ff9a82; }
+.warn-chip.on { box-shadow: 0 0 0 1px var(--amber); }
+.warn-none { font-size: 11px; color: var(--ink-2); margin-top: 2px; }
+
+.cards-head { display: flex; justify-content: space-between; align-items: center; margin-top: 1px; }
+.cards-head h3 { margin: 0; font-size: 12.5px; font-weight: 700; }
+.ap-meter { display: flex; align-items: center; gap: 4px; font-family: var(--font-mono); }
+.ap-label { font-size: 9.5px; color: var(--ink-3); letter-spacing: .1em; }
+.ap-dot { width: 8px; height: 8px; border-radius: 50%; border: 1.5px solid var(--line-strong); background: transparent; transition: all .2s; }
+.ap-dot.on { background: var(--teal); border-color: var(--teal); box-shadow: 0 0 9px rgba(69, 224, 200, .65); }
+.ap-num { font-size: 11px; margin-left: 2px; }
+
+.cards { display: flex; flex-direction: column; gap: 7px; }
+.card { position: relative; display: block; width: 100%; text-align: left; padding: 8px 11px 9px; border-radius: 13px; border: 1px solid var(--line); background: rgba(255, 255, 255, .026); color: var(--ink); cursor: pointer; font-family: inherit;
+  transition: border-color .18s, background .18s, transform .18s, box-shadow .18s; }
+.card:hover { border-color: var(--line-strong); background: rgba(255, 255, 255, .046); }
+.card.selected { border-color: var(--teal); background: linear-gradient(180deg, rgba(69, 224, 200, .11), rgba(69, 224, 200, .04)); box-shadow: 0 0 0 1px rgba(69, 224, 200, .45), 0 10px 30px -16px rgba(69, 224, 200, .5); }
+.card.cat-reform.selected { border-color: var(--violet); background: linear-gradient(180deg, rgba(199, 155, 255, .12), rgba(199, 155, 255, .04)); box-shadow: 0 0 0 1px rgba(199, 155, 255, .45); }
+.card.over { opacity: .74; }
+.card-top { display: flex; align-items: center; gap: 6px; margin-bottom: 3px; }
+.ap-badge { flex: 0 0 auto; display: inline-flex; align-items: baseline; gap: 1px; padding: 0 5px 1px; border-radius: 6px; border: 1px solid var(--line-strong); font-family: var(--font-mono); }
+.ap-badge b { font-size: 12.5px; font-weight: 800; color: var(--ink); }
+.ap-badge i { font-size: 8px; font-style: normal; color: var(--ink-3); letter-spacing: .04em; }
+.ap-badge.two { border-color: rgba(245, 185, 66, .5); background: rgba(245, 185, 66, .1); }
+.ap-badge.two b { color: var(--amber); }
+.cat-chip { flex: 0 0 auto; font-size: 9.5px; font-weight: 700; padding: 1.5px 7px; border-radius: 999px; letter-spacing: .02em; }
+.cat-repair .cat-chip { color: #6fe9d6; background: rgba(69, 224, 200, .1); border: 1px solid rgba(69, 224, 200, .25); }
+.cat-brace .cat-chip { color: #9bbcff; background: rgba(122, 167, 255, .1); border: 1px solid rgba(122, 167, 255, .28); }
+.cat-reform .cat-chip { color: #d3b3ff; background: rgba(199, 155, 255, .1); border: 1px solid rgba(199, 155, 255, .3); }
+.cat-risk .cat-chip { color: #ff9a82; background: rgba(255, 107, 74, .1); border: 1px solid rgba(255, 107, 74, .3); }
+.card-title { flex: 1; min-width: 0; font-size: 13px; font-weight: 800; letter-spacing: -.01em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.card-check { flex: 0 0 auto; width: 16px; height: 16px; border-radius: 50%; border: 1px solid var(--line-strong); display: grid; place-items: center; font-size: 9px; color: transparent; transition: all .18s; }
+.card.selected .card-check { background: var(--teal); border-color: var(--teal); color: #06231f; font-weight: 800; }
+.card.cat-reform.selected .card-check { background: var(--violet); border-color: var(--violet); }
+.card-desc { margin: 0 0 4px; font-size: 11px; line-height: 1.42; color: var(--ink-2); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; word-break: keep-all; }
+.card-fx { display: flex; flex-wrap: wrap; gap: 3px; }
+.fx-chip { font-family: var(--font-mono); font-size: 10px; padding: 1px 5px; border-radius: 5px; font-weight: 600; white-space: nowrap; }
+.fx-chip.pos { color: #86efe0; background: rgba(69, 224, 200, .09); }
+.fx-chip.neg { color: #ff9c86; background: rgba(255, 107, 74, .09); }
+.fx-chip.fx-reform { color: #d3b3ff; background: rgba(199, 155, 255, .1); }
+
+.sim-bar { display: flex; align-items: center; gap: 10px; margin-top: 2px; padding-top: 8px; border-top: 1px solid var(--line); }
+.sim-info { flex: 1; min-width: 0; font-size: 11px; color: var(--ink-2); line-height: 1.35; }
+.sim-info b { color: var(--ink); font-family: var(--font-mono); }
+.sum-none { color: var(--amber); }
+.btn-primary { display: inline-flex; align-items: center; justify-content: center; gap: 7px; padding: 9px 17px; border-radius: 12px; border: none; background: linear-gradient(180deg, #f4f8ff, #cfdcec); color: #0a1220; font-weight: 800; font-size: 13px; font-family: inherit; cursor: pointer; letter-spacing: -.01em; white-space: nowrap;
+  box-shadow: 0 10px 26px -12px rgba(180, 215, 255, .55), inset 0 1px 0 #fff; transition: transform .15s, box-shadow .15s, filter .15s; }
+.btn-primary:hover { filter: brightness(1.05); transform: translateY(-1px); }
+.btn-primary:active { transform: translateY(0) scale(.99); }
+.btn-primary:disabled { opacity: .68; cursor: default; transform: none; }
+.btn-primary i { font-style: normal; font-size: 9px; opacity: .75; }
+.btn-primary.running i { display: inline-block; animation: spin 1s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.btn-ghost { padding: 8px 12px; border-radius: 11px; border: 1px solid var(--line-strong); background: rgba(255, 255, 255, .03); color: var(--ink); font-size: 12px; font-weight: 600; cursor: pointer; font-family: inherit; transition: border-color .15s; }
+.btn-ghost:hover { border-color: var(--ink-2); }
+.sim-btn { min-width: 156px; }
+
+/* popups */
+.popup { position: absolute; transform: translate(-50%, -100%); font-family: var(--font-mono); font-weight: 800; font-size: 15px; letter-spacing: -.02em; padding: 1px 6px; border-radius: 6px; white-space: nowrap;
+  animation: popRise 1.45s cubic-bezier(.2, .75, .25, 1) forwards; text-shadow: 0 2px 12px rgba(0, 0, 0, .85); }
+.pop-buff { color: #86f5e4; }
+.pop-fxneg { color: #f7c76a; }
+.pop-shock { color: #ffc0b2; }
+.pop-casc { color: #ff8d74; }
+@keyframes popRise { 0% { opacity: 0; transform: translate(-50%, -55%) scale(.8); } 12% { opacity: 1; transform: translate(-50%, -115%) scale(1.08); } 65% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -235%) scale(1); } }
+
+/* ============================ result ============================ */
+.res-hero { text-align: center; padding: 4px 0 12px; }
+.res-eyebrow { font-family: var(--font-mono); font-size: 10.5px; letter-spacing: .24em; color: var(--ink-3); }
+.res-title { font-size: clamp(28px, 3.6vw, 42px); font-weight: 800; letter-spacing: -.03em; margin: 5px 0 5px; }
+.res-hours { font-family: var(--font-mono); color: var(--teal); margin-left: 8px; font-size: .78em; }
+.res-sub { margin: 0; color: var(--ink-2); font-size: 13px; }
+.res-grid { display: grid; grid-template-columns: minmax(0, 1.04fr) minmax(0, .96fr); gap: 14px; align-items: start; }
+.grade-row { display: flex; gap: 15px; align-items: center; margin-bottom: 12px; }
+.grade-ring { position: relative; width: 104px; height: 104px; flex: 0 0 auto; display: grid; place-items: center; }
+.grade-ring svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.gr-bg { fill: none; stroke: rgba(148, 178, 214, .15); stroke-width: 6; }
+.gr-arc { fill: none; stroke: var(--gcol, var(--teal)); stroke-width: 6; stroke-linecap: round; stroke-dasharray: 318 327; transform: rotate(-90deg); transform-origin: 60px 60px; filter: drop-shadow(0 0 8px color-mix(in srgb, var(--gcol, var(--teal)) 60%, transparent)); }
+.grade-letter { position: relative; font-weight: 800; font-size: 52px; line-height: 1; color: var(--gcol); }
+.g-S { --gcol: #8ff5e6; } .g-A { --gcol: #45e0c8; } .g-B { --gcol: #f5b942; } .g-C { --gcol: #ff6b4a; } .g-D { --gcol: #c2607f; }
+.grade-k { font-family: var(--font-mono); font-size: 10px; letter-spacing: .14em; color: var(--ink-3); text-transform: uppercase; }
+.grade-t { font-size: 21px; font-weight: 800; letter-spacing: -.02em; margin: 2px 0 4px; }
+.grade-copy p { margin: 0; font-size: 12px; color: var(--ink-2); line-height: 1.5; word-break: keep-all; }
+.stat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 12px; }
+.stat { min-width: 0; border: 1px solid var(--line); border-radius: 12px; padding: 8px 12px; background: rgba(255, 255, 255, .022); }
+.stat span { display: block; font-size: 10px; color: var(--ink-3); font-weight: 700; letter-spacing: .04em; margin-bottom: 3px; }
+.stat b { display: block; font-family: var(--font-mono); font-size: 24px; font-weight: 800; line-height: 1.12; overflow-wrap: anywhere; }
+.stat b i { font-style: normal; font-size: .5em; color: var(--ink-3); margin-left: 3px; font-weight: 600; }
+.stat b.stat-sm { font-family: var(--font-sans); font-size: 15.5px; letter-spacing: -.01em; line-height: 1.25; padding-top: 3px; }
+.stat small { display: block; font-size: 10.5px; color: var(--ink-2); margin-top: 2px; line-height: 1.35; }
+.timeline-block h4 { margin: 0 0 7px; font-size: 11.5px; color: var(--ink-2); font-weight: 700; }
+.tl-grid { display: grid; grid-template-columns: 82px repeat(13, minmax(0, 1fr)); gap: 3px 4px; align-items: center; }
+.tl-colhead { font-family: var(--font-mono); font-size: 9px; color: var(--ink-3); text-align: center; }
+.tl-colhead.major { color: var(--ink-2); }
+.tl-rowlabel { display: flex; align-items: center; gap: 5px; font-size: 10.5px; color: var(--ink-2); white-space: nowrap; }
+.tl-dot { flex: 0 0 auto; width: 6px; height: 6px; border-radius: 50%; background: #45e0c8; }
+.tl-dot.caution { background: #f5b942; } .tl-dot.crisis { background: #ff6b4a; } .tl-dot.offline { background: #c2607f; }
+.tl-cell { height: 13px; border-radius: 3.5px; background: #45e0c8; }
+.tl-cell.tl-caution { background: #f5b942; } .tl-cell.tl-crisis { background: #ff6b4a; } .tl-cell.tl-offline { background: #c2607f; }
+.tl-cell.tl-none { background: rgba(148, 178, 214, .06); }
+
+.canvas-wrap { border-radius: 12px; overflow: hidden; border: 1px solid var(--line); background: #0b0f17; margin: 6px 0 10px; }
+.canvas-wrap canvas { display: block; width: 100%; height: auto; }
+.res-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 9px; }
+.res-meta { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.res-bottom { display: grid; grid-template-columns: 1.2fr .8fr; gap: 14px; margin-top: 14px; }
+.res-bottom h3 { margin: 0 0 7px; font-size: 12.5px; }
+.next-list { margin: 0 0 8px; padding-left: 17px; font-size: 12px; line-height: 1.6; color: #d3deec; word-break: keep-all; }
+.next-list li { margin-bottom: 3px; }
+.portal-link { font-size: 11.5px; color: var(--teal); text-decoration: none; border-bottom: 1px dashed rgba(69, 224, 200, .4); }
+.weak-node { display: flex; align-items: center; gap: 8px; padding: 7px 10px; border-radius: 10px; border: 1px solid color-mix(in srgb, var(--tier) 40%, transparent); background: color-mix(in srgb, var(--tier) 9%, transparent); margin-bottom: 7px; }
+.weak-node .ic { width: 17px; height: 17px; color: var(--tier); }
+.weak-node b { font-size: 13.5px; }
+.weak-node span { font-family: var(--font-mono); font-weight: 800; font-size: 17px; color: var(--tier); }
+.weak-node .tier-tag { margin-left: auto; }
+.weak-note { font-size: 11px; color: var(--ink-2); line-height: 1.5; margin: 0 0 9px; word-break: keep-all; }
+.res-prev { margin: 0; font-size: 10.5px; line-height: 1.5; color: var(--ink-3); border-top: 1px dashed var(--line); padding-top: 7px; word-break: keep-all; }
+.res-prev b { color: var(--ink-2); }
+
+/* ============================ modal ============================ */
+.modal-backdrop { position: fixed; inset: 0; z-index: 80; display: flex; align-items: flex-start; justify-content: center; padding: 6vh 16px 24px; overflow-y: auto;
+  background: rgba(4, 7, 12, .74); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); animation: fadeIn .2s ease; }
+.modal { width: min(760px, 100%); border-radius: 20px; border: 1px solid var(--line-strong); overflow: hidden;
+  background: linear-gradient(180deg, #121a2a, #0d131f); box-shadow: 0 40px 100px -20px rgba(0, 0, 0, .9); animation: modalUp .26s cubic-bezier(.2, .8, .2, 1); }
+.modal-head { position: sticky; top: 0; z-index: 2; display: flex; justify-content: space-between; align-items: center; padding: 14px 20px; border-bottom: 1px solid var(--line); background: rgba(15, 21, 34, .96); backdrop-filter: blur(10px); }
+.modal-head h2 { margin: 0; font-size: 17px; font-weight: 800; }
+.modal-close { width: 31px; height: 31px; border-radius: 50%; border: 1px solid var(--line-strong); background: transparent; color: var(--ink); cursor: pointer; font-size: 12px; }
+.modal-body { padding: 15px 20px 22px; }
+.rule-box { display: flex; gap: 10px; padding: 11px 13px; border-radius: 12px; border: 1px solid rgba(245, 185, 66, .35); background: rgba(245, 185, 66, .07); font-size: 12.5px; line-height: 1.55; color: #f3e6c8; font-weight: 600; word-break: keep-all; }
+.rule-box b { flex: 0 0 auto; width: 19px; height: 19px; border-radius: 50%; border: 1px solid var(--amber); color: var(--amber); display: grid; place-items: center; font-size: 11px; margin-top: 1px; }
+.modal-body h3 { font-size: 13.5px; margin: 18px 0 7px; letter-spacing: -.01em; }
+.modal-body h4 { font-family: var(--font-mono); font-size: 10px; font-weight: 700; letter-spacing: .14em; color: var(--ink-3); margin: 14px 0 4px; text-transform: uppercase; }
+.rules { margin: 0; padding-left: 17px; font-size: 12px; line-height: 1.65; color: #cfdbea; word-break: keep-all; }
+.rules li { margin-bottom: 4px; }
+.modal-note { font-size: 11px; color: var(--ink-3); margin: 0 0 4px; }
+.src-list { list-style: none; margin: 0; padding: 0; }
+.src-list li { padding: 6px 0; border-bottom: 1px dashed var(--line); font-size: 11.5px; line-height: 1.45; }
+.src-list a { color: #bfeef0; text-decoration: none; border-bottom: 1px solid rgba(69, 224, 200, .3); word-break: break-word; }
+.src-list span { display: block; color: var(--ink-2); font-size: 11px; margin-top: 2px; word-break: keep-all; }
+.modal-tail { font-size: 11px; color: var(--ink-3); line-height: 1.6; margin: 14px 0 0; border-top: 1px solid var(--line); padding-top: 11px; word-break: keep-all; }
+body.modal-open { overflow: hidden; }
+
+#toast { position: fixed; left: 50%; bottom: 24px; z-index: 100; padding: 9px 16px; border-radius: 999px; background: #1a2438; border: 1px solid var(--line-strong); color: var(--ink); font-size: 12px; opacity: 0; transform: translate(-50%, 20px); pointer-events: none; transition: all .25s; }
+#toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes modalUp { from { opacity: 0; transform: translateY(14px) scale(.985); } to { opacity: 1; transform: none; } }
+
+/* ============================ responsive ============================ */
+@media (max-width: 1060px) {
+  .hero { grid-template-columns: 1fr; gap: 6px; }
+  .hero-visual { order: 2; }
+  .hero-net { max-width: 430px; margin: 0 auto; }
+  .hero-visual-tag { display: none; }
+  .scn-grid { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 880px) {
+  .play-grid { grid-template-columns: 1fr; }
+  .res-grid { grid-template-columns: 1fr; }
+  .res-bottom { grid-template-columns: 1fr; }
+  .how { flex-direction: column; gap: 8px; }
+  .how-label { width: auto; }
+}
+@media (max-width: 760px) {
+  .topbar { height: 50px; padding: 0 14px; }
+  #brand-sub { display: none; }
+  .ghost-btn { padding: 6px 10px; font-size: 11px; }
+  .screen { padding: 12px 14px 26px; }
+  .screen-play { padding: 8px 12px 18px; }
+  .screen-result { padding: 12px 12px 24px; }
+  .hero { padding-top: 2px; }
+  .hero-title { font-size: 44px; margin: 8px 0 6px; }
+  .hero-alt { font-size: 10.5px; letter-spacing: .3em; margin-bottom: 10px; }
+  .hero-hook { font-size: 15.5px; margin-bottom: 10px; }
+  .hero-meta li { font-size: 10px; padding: 4px 9px; }
+  .hero-net { max-width: 330px; }
+  .how { margin: 8px 0 12px; padding: 10px 12px; }
+  .how-steps { grid-template-columns: 1fr; gap: 8px; }
+  .sec-head { margin: 10px 0 8px; }
+  .sec-head h2 { font-size: 18px; }
+  .scn-grid { grid-template-columns: 1fr; gap: 9px; }
+  .scn-card { padding: 12px 14px 11px; }
+  .scn-name { font-size: 18px; }
+  .scn-hook { font-size: 12px; }
+  .site-foot { flex-direction: column; gap: 4px; }
+
+  .play-head { gap: 5px; margin-bottom: 4px; }
+  .ph-right .stat-pill { font-size: 9.5px; padding: 3px 7px; }
+  .seed-pill { font-size: 9.5px; padding: 3px 7px; }
+  .seed-pill.alt { display: none; }
+  .clock-row { gap: 9px; margin-bottom: 6px; }
+  .clock-num { font-size: 31px; }
+  .clock-sub { display: none; }
+  .phase-chip:not(.on) { display: none; }
+  .phase-row { margin-bottom: 4px; }
+  .panel { padding: 10px 11px; border-radius: 16px; }
+  .panel-hint { display: none; }
+  .legend-row { gap: 9px; margin-bottom: 6px; }
+  .lg-item { font-size: 10px; }
+  .lg-item em { display: none; }
+  .inspector { padding: 8px 10px 9px; }
+  .insp-grid { grid-template-columns: 1fr 1fr; gap: 8px 10px; }
+  .insp-next { grid-column: 1 / -1; border-top: 1px dashed var(--line); padding-top: 6px; }
+  .insp-desc { font-size: 10.5px; }
+  .log-list { max-height: 62px; }
+  .flash-text { font-size: 12.5px; }
+  .card { padding: 8px 10px 9px; }
+  .card-title { font-size: 12.5px; }
+  .card-desc { font-size: 10.5px; }
+  .sim-bar { position: sticky; bottom: 8px; z-index: 20; margin: 4px -3px 0; padding: 8px 10px; border: 1px solid var(--line-strong); border-radius: 14px;
+    background: rgba(13, 19, 32, .94); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); box-shadow: 0 -12px 34px rgba(0, 0, 0, .5); }
+  .sim-btn { min-width: 132px; padding: 9px 13px; font-size: 12.5px; }
+  .popup { font-size: 13px; }
+
+  .res-title { font-size: 27px; }
+  .grade-ring { width: 86px; height: 86px; }
+  .grade-letter { font-size: 42px; }
+  .grade-t { font-size: 19px; }
+  .stat b { font-size: 21px; }
+  .tl-grid { grid-template-columns: 68px repeat(13, minmax(0, 1fr)); gap: 2px 3px; }
+  .tl-rowlabel { font-size: 10px; gap: 4px; }
+  .tl-cell { height: 12px; }
+  .res-actions .btn-primary, .res-actions .btn-ghost { flex: 1 1 42%; text-align: center; justify-content: center; }
+}
+@media (max-width: 380px) {
+  .hero-title { font-size: 39px; }
+  .card-title { font-size: 12px; }
+  .sim-btn { min-width: 118px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
+}
+
+</style>
+</head>
+<body data-screen="title">
+<div class="bg-layer" aria-hidden="true"></div>
+<header class="topbar">
+  <button class="brand" data-action="home" aria-label="CASCADE: 72H — home">
+    <span class="brand-mark"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="7.6" cy="7.6" r="3.1"/><circle cx="24.2" cy="10.6" r="2.7"/><circle cx="13.2" cy="24.6" r="2.9"/><path d="M10.5 8.2c4.8.7 9 1.3 11 2.1M21.8 13c-1.9 3.6-4.5 6.9-6.2 9.2M11 10.5c.6 4.4.9 9 1.8 11.5"/></svg></span>
+    <span class="brand-text"><span id="brand-main">연쇄: 72시간</span><span id="brand-sub">CASCADE · 72H</span></span>
+  </button>
+  <div class="topbar-right">
+    <button type="button" class="ghost-btn" data-action="open-info" id="btn-info">출처 · 안내</button>
+    <div class="lang-toggle" role="group" aria-label="Language">
+      <button type="button" data-action="lang" data-lang="ko" aria-pressed="true">KO</button>
+      <button type="button" data-action="lang" data-lang="en" aria-pressed="false">EN</button>
+    </div>
+  </div>
+</header>
+<main id="app"></main>
+<div id="modal-root"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<noscript><div style="max-width:720px;margin:24px auto;padding:16px;color:#e9eff8;font-family:sans-serif">이 시뮬레이션은 JavaScript가 필요합니다. / This simulation needs JavaScript.</div></noscript>
+<script>
+/* ==========================================================================
+   CASCADE: 72H — data layer (nodes, edges, scenarios, cards, sources, UI text)
+   All in-game copy is bilingual: {ko, en}
+   ========================================================================== */
+
+const NODE_IDS = ['power', 'water', 'comms', 'food', 'medical', 'transit', 'finance', 'trust'];
+const CORE_NODES = ['power', 'water', 'food', 'medical', 'trust'];
+
+const NODE_META = {
+  power: {
+    ko: '전력', en: 'Power',
+    desc: {
+      ko: '초고압 계통과 변압기. 멈추면 펌프·기지국·결제·병원이 차례로 기댈 곳을 잃는다.',
+      en: 'Extra-high-voltage grid and transformers. If it stops, pumps, towers, payments and hospitals lose their footing in turn.'
+    }
+  },
+  water: {
+    ko: '상수도', en: 'Water',
+    desc: {
+      ko: '펌프와 정수장. 전력이 끊기면 물은 몇 시간을 버티지 못한다.',
+      en: 'Pumps and treatment plants. Without power, water lasts only hours.'
+    }
+  },
+  comms: {
+    ko: '통신', en: 'Comms',
+    desc: {
+      ko: '기지국과 백본. 경보·결제·구조 요청이 지나가는 통로.',
+      en: 'Cell towers and backbone. The channel for alerts, payments and calls for help.'
+    }
+  },
+  food: {
+    ko: '식량', en: 'Food',
+    desc: {
+      ko: '비축·물류·소매. 냉장과 운송이 멈추면 사흘이 한계다.',
+      en: 'Reserves, logistics and retail. Without refrigeration and freight, three days is the limit.'
+    }
+  },
+  medical: {
+    ko: '의료', en: 'Medical',
+    desc: {
+      ko: '병상·혈액·의약품. 발전기와 인력이 버티는 만큼만 버틴다.',
+      en: 'Beds, blood and medicine. It lasts as long as generators and staff do.'
+    }
+  },
+  transit: {
+    ko: '교통', en: 'Transit',
+    desc: {
+      ko: '신호·연료·차량. 사람과 화물이 움직이는 조건.',
+      en: 'Signals, fuel and vehicles. The condition for people and freight to move.'
+    }
+  },
+  finance: {
+    ko: '금융', en: 'Finance',
+    desc: {
+      ko: '결제·예금·거래소. 숫자를 믿을 수 있을 때만 작동한다.',
+      en: 'Payments, deposits and exchanges. It works only while the numbers are trusted.'
+    }
+  },
+  trust: {
+    ko: '사회 신뢰', en: 'Trust',
+    desc: {
+      ko: '제도와 이웃에 대한 믿음. 무너지면 모든 대응이 늦어진다.',
+      en: 'Confidence in institutions and neighbours. When it breaks, every response arrives late.'
+    }
+  }
+};
+
+/* [from, to, weight] — u가 흔들릴 때 v로 번지는 연쇄 가중치 */
+const EDGES = [
+  ['power', 'water', 0.55],
+  ['power', 'comms', 0.40],
+  ['power', 'finance', 0.45],
+  ['power', 'medical', 0.45],
+  ['power', 'transit', 0.30],
+  ['water', 'medical', 0.30],
+  ['water', 'food', 0.15],
+  ['water', 'trust', 0.10],
+  ['comms', 'finance', 0.35],
+  ['comms', 'trust', 0.30],
+  ['comms', 'transit', 0.10],
+  ['food', 'trust', 0.15],
+  ['transit', 'food', 0.25],
+  ['transit', 'medical', 0.10],
+  ['finance', 'trust', 0.20],
+  ['finance', 'food', 0.15],
+  ['medical', 'trust', 0.20],
+  ['trust', 'food', 0.25],
+  ['trust', 'medical', 0.15],
+  ['trust', 'finance', 0.20]
+];
+
+/* ==========================================================================
+   SCENARIOS — 5 handcrafted triggers + 1 daily seed (built in engine.js)
+   start: opening hit (negative deltas from 100)
+   base:  per-turn pressure at Phase I (multiplied ×1.0 / ×1.28 / ×1.62)
+   spikes: extra hits on specific turns (1-based)
+   ========================================================================== */
+
+const SCENARIOS = [
+  {
+    id: 'solar',
+    code: '01 / SOLAR',
+    icon: 'solar',
+    accent: '#f5b942',
+    name: { ko: '태양폭풍', en: 'Solar Storm' },
+    sub: { ko: '카링턴급 지자기 폭풍 · 전력 우선 타격', en: 'Carrington-class geomagnetic storm · Power first' },
+    hook: {
+      ko: '정오, 태양이 한 번 번쩍였다. 17시간 뒤, 전력망이 먼저 앓기 시작한다.',
+      en: 'At noon the sun flashed once. Seventeen hours later, the grid falls ill first.'
+    },
+    desc: {
+      ko: '초고압 변압기에 유도 전류가 흐른다. 전력이 흔들리면 펌프·기지국·결제·병원이 차례로 기댈 곳을 잃는다. 예비 변압기는 3일을 채우지 못할 수도 있다.',
+      en: 'Induced currents run through the EHV transformers. As the grid wavers, pumps, towers, payments and hospitals lose their footing in turn. Spare transformers may not stretch to three days.'
+    },
+    first: { ko: '전력', en: 'Power' },
+    start: { power: -30, comms: -14, transit: -7, finance: -5, trust: -2 },
+    base: { power: 9.7, water: 0.6, comms: 5.2, food: 1.9, medical: 1.9, transit: 3.2, finance: 4.5, trust: 2.6 },
+    spikes: [
+      { t: 2, d: { power: 13 } },
+      { t: 5, d: { comms: 10 } },
+      { t: 8, d: { power: 10 } },
+      { t: 10, d: { finance: 10 } }
+    ],
+    evidence: [
+      { ko: '카링턴급 태양폭풍 → 미국 1.3억 정전 추산 (미국립과학원, 2차 보도 인용)', en: 'Carrington-class storm → 130M outages in the US (NAS estimate, via press)' },
+      { ko: '1859년 카링턴 사건 — 전신망 장애와 저위도 오로라의 역사 기록', en: '1859 Carrington event — telegraph failures and low-latitude auroras' }
+    ],
+    flashes: [
+      { ko: '정오의 플레어가 코로나 질량 방출을 동반했다. 지자기 폭풍이 도착했고, 초고압 변압기에서 이상 전류가 감지된다.', en: 'A midday flare threw off a coronal mass ejection. The geomagnetic storm has arrived, and abnormal currents are showing up in the EHV transformers.' },
+      { ko: '북쪽 하늘에 오로라가 서울에서도 보인다. 계통 운영자에게 변압기 과열 경보가 연달아 들어온다.', en: 'Auroras are visible even from Seoul. Transformer overheat alarms are stacking up at the grid control centre.' },
+      { ko: '순환 정전이 시작됐다. 기지국의 예비 배터리는 하루를 버틴다.', en: "Rolling blackouts begin. Cell towers' backup batteries hold for about a day." },
+      { ko: '첫 24시간이 지났다. 예비 변압기가 빠듯해지고 물류·수입 일정이 흔들린다.', en: 'Twenty-four hours in. Spare transformers are running short and freight and import schedules are slipping.' },
+      { ko: '두 번째 코로나 질량 방출이 도착했다. 위성 항법 신호의 오차가 커진다.', en: 'A second CME has arrived. Satellite navigation errors are widening.' },
+      { ko: '결제 승인 실패가 계산대에 번진다. 사람들이 현금을 찾기 시작한다.', en: 'Failed payments spread across checkouts. People start pulling out cash.' },
+      { ko: '병원이 비상발전으로 전환했다. 연료가 떨어지는 순서대로 불이 꺼진다.', en: 'Hospitals switch to backup power. The lights go out in the order fuel runs out.' },
+      { ko: '밤이 되자 도시의 빛이 절반만 남는다. 48시간째, 계통 복구는 예상보다 느리다.', en: 'By nightfall only half the city\'s lights remain. At 48 hours, the grid is recovering slower than hoped.' },
+      { ko: '오래된 변압기 하나가 과열로 멈췄다. 그 자리를 메울 예비품은 아직 창고에 있다.', en: 'An ageing transformer has tripped from overheating. The spare to replace it is still in the warehouse.' },
+      { ko: '상수 펌프장이 압력을 낮췄다. 수압이 약해진 동네가 늘고 있다.', en: 'Water pumping stations cut pressure. More neighbourhoods are seeing weak taps.' },
+      { ko: '거래소가 개장을 늦췄다. 시장은 숫자보다 복구 소식을 기다린다.', en: 'The exchange delayed its open. The market is waiting on recovery news, not numbers.' },
+      { ko: '72시간의 마지막 6시간. 해가 뜨기 전, 계통은 스스로를 다시 켜려 한다.', en: 'The last six hours of 72. Before sunrise, the grid tries to bring itself back.' }
+    ]
+  },
+  {
+    id: 'winter',
+    code: '02 / WINTER',
+    icon: 'winter',
+    accent: '#7aa7ff',
+    name: { ko: '국지 핵겨울', en: 'Regional Nuclear Winter' },
+    sub: { ko: '그을음 5Tg · 국지 핵겨울', en: '5 Tg soot · regional nuclear winter' },
+    hook: {
+      ko: '국지전이 사흘 만에 끝났다. 그러나 하늘에 남은 그을음은 끝나지 않았다.',
+      en: 'The regional war ended in three days. The soot left in the sky did not.'
+    },
+    desc: {
+      ko: 'Xia 2022에 따르면 5Tg의 그을음만으로도 대륙 규모의 곡물 칼로리 감소가 뒤따른다. 햇빛이 줄고, 수확이 멈추고, 배급이 시작된다.',
+      en: 'Per Xia et al. 2022, as little as 5 Tg of soot brings continental-scale losses in grain calories. Sunlight drops, harvests stop, rationing begins.'
+    },
+    first: { ko: '식량', en: 'Food' },
+    start: { food: -12, transit: -7, finance: -5, trust: -5, medical: -2, power: -2 },
+    base: { power: 3.3, water: 1.7, comms: 0.8, food: 10.8, medical: 3.3, transit: 5, finance: 3.3, trust: 4.1 },
+    spikes: [
+      { t: 4, d: { food: 13 } },
+      { t: 7, d: { trust: 13 } },
+      { t: 10, d: { transit: 10 } }
+    ],
+    evidence: [
+      { ko: 'Xia et al. 2022, Nature Food — 그을음 5Tg 이상 → 대규모 식량 부족', en: 'Xia et al. 2022, Nature Food — 5 Tg soot or more → major food shortfall' },
+      { ko: 'Kemp et al. 2022, PNAS — 위험 연쇄·동시 실패', en: 'Kemp et al. 2022, PNAS — risk cascades and synchronous failure' }
+    ],
+    flashes: [
+      { ko: '국지전이 멈췄다. 성층권의 그을음이 햇빛을 가리기 시작하고, 낮 기온이 내려간다.', en: 'The regional war has stopped. Soot in the stratosphere starts dimming the sun, and daytime temperatures slide.' },
+      { ko: '기상청이 "냉각 여름"을 예보한다. 곡물 선물 가격이 첫날부터 뛴다.', en: 'The weather service forecasts a cooling summer. Grain futures jump on day one.' },
+      { ko: '항구의 곡물 수입 일정이 밀린다. 시장의 빈 진열대가 눈에 띄기 시작한다.', en: 'Grain shipments at the ports slip. Empty shelves begin to show in the markets.' },
+      { ko: '첫 수확기에 서리가 내렸다. 밀과 채소의 수확 전망이 반으로 줄었다.', en: 'Frost hit the first harvest. Wheat and vegetable forecasts are down by half.' },
+      { ko: '정부가 비축 곡물을 공개하고 배급 기준을 논의한다. 기준이 늦어질수록 줄은 길어진다.', en: 'The government opens the grain reserves and debates ration rules. The later the rules, the longer the queues.' },
+      { ko: '난방 수요가 급증해 전력 예비율이 바닥을 보인다. 교통 연료 배급이 시작된다.', en: 'Heating demand surges and the power reserve hits bottom. Fuel rationing starts for transport.' },
+      { ko: '배급소 앞 대기가 길어졌다. "누가 먼저 받는가"가 신뢰의 문제로 번진다.', en: 'Queues at distribution points grow long. "Who gets served first" turns into a question of trust.' },
+      { ko: '수입 곡물선이 항로를 바꿨다. 식탁의 가격표가 하루 만에 다시 바뀐다.', en: 'Grain carriers reroute. Price tags change again within a single day.' },
+      { ko: '대체 곡물 재고가 한 달치 아래로 내려갔다. 운송 차량의 연료가 부족하다.', en: 'Substitute grain stocks drop below one month. Freight trucks are short on fuel.' },
+      { ko: '수도관 동파 신고가 늘고, 병원에는 한랭 질환과 영양 문제가 몰린다.', en: 'Reports of burst pipes rise, and hospitals fill with cold injuries and malnutrition.' },
+      { ko: '도시의 불빛이 이른 저녁부터 켜진다. 사람들은 뉴스보다 배급표를 먼저 본다.', en: 'City lights come on early. People check the ration card before the news.' },
+      { ko: '72시간의 마지막 6시간. 하늘은 여전히 회색이고, 내일의 배급표가 인쇄되고 있다.', en: "The last six hours of 72. The sky is still grey, and tomorrow's ration slips are being printed." }
+    ]
+  },
+  {
+    id: 'outbreak',
+    code: '03 / OUTBREAK',
+    icon: 'outbreak',
+    accent: '#45e0c8',
+    name: { ko: '신종 팬데믹', en: 'Novel Pandemic' },
+    sub: { ko: '신종 호흡기 감염병 · 국제 확산', en: 'Novel respiratory pathogen · global spread' },
+    hook: {
+      ko: '한 달 전 국경을 넘은 병원체가, 이번 주부터 응급실 대기 시간을 바꿨다.',
+      en: 'A pathogen crossed a border a month ago. This week it started changing emergency wait times.'
+    },
+    desc: {
+      ko: '전파력이 높은 신종 감염병이 의료·교통·신뢰를 동시에 압박한다. 병상은 늘 모자라게 도착하고, 봉쇄는 언제나 반 박자 늦다.',
+      en: 'A highly transmissible pathogen presses medical care, transit and trust at once. Beds always arrive a little short, and lockdowns are always half a beat late.'
+    },
+    first: { ko: '의료', en: 'Medical' },
+    start: { medical: -23, trust: -7, transit: -7, food: -2, finance: -2 },
+    base: { power: 1.7, water: 0.8, comms: 2.5, food: 3.3, medical: 11.6, transit: 5, finance: 4.1, trust: 6.6 },
+    spikes: [
+      { t: 3, d: { medical: 17 } },
+      { t: 6, d: { trust: 13 } },
+      { t: 9, d: { transit: 10 } },
+      { t: 11, d: { medical: 13 } }
+    ],
+    evidence: [
+      { ko: 'Ord 2020 — 엔지니어드 팬데믹 ~1/30 (자연 발생 ~1/10,000)', en: 'Ord 2020 — engineered pandemic ~1/30 (natural ~1/10,000)' },
+      { ko: 'Lancet Commission 2026 — 21세기 보건 위협 17개', en: 'Lancet Commission 2026 — 17 health threats of the 21st century' }
+    ],
+    flashes: [
+      { ko: '보건당국이 신종 호흡기 감염병의 지역 확산을 발표했다. 응급실 대기 시간이 두 배로 늘었다.', en: 'Health authorities confirm local spread of a novel respiratory pathogen. Emergency wait times have doubled.' },
+      { ko: '학교와 집회에서 집단 감염이 확인됐다. 병상 가동률이 90%를 넘어선다.', en: 'Clusters are confirmed at schools and gatherings. Bed occupancy passes 90%.' },
+      { ko: '중증 환자가 늘면서 일반 진료가 밀린다. 의료진 사이에서도 감염이 나온다.', en: 'As severe cases rise, routine care slips. Staff are now being infected too.' },
+      { ko: '대중교통 이용객이 절반으로 줄었다. 택시와 배달은 오히려 더 붐빈다.', en: 'Transit ridership halves. Taxis and deliveries get busier.' },
+      { ko: '마스크와 해열제가 동이 났다. 가격을 올린 상점의 사진이 빠르게 퍼진다.', en: 'Masks and fever medicine sell out. Photos of price-gouging shops spread fast.' },
+      { ko: '정부가 이동 제한과 집회 제한을 검토한다. 봉쇄는 언제나 반 박자 늦게 결정된다.', en: 'The government weighs movement and assembly limits. Lockdowns are always decided half a beat late.' },
+      { ko: '격리 시설이 병원보다 먼저 찬다. 의료진의 교대 주기가 무너지기 시작한다.', en: 'Quarantine wards fill before the hospitals do. Staff shift patterns begin to break.' },
+      { ko: '치료제 배분 기준을 두고 지역 간 갈등이 커진다. 누가 먼저인지가 신뢰를 가른다.', en: 'Regions clash over who gets the treatment first. The queue order is splitting public trust.' },
+      { ko: '필수 인력의 출근이 끊기며 버스 노선이 줄고, 식료품 진열대도 비기 시작한다.', en: 'Essential workers stop commuting. Bus routes shrink and grocery shelves thin out.' },
+      { ko: '백신 초도 물량이 도착했다. 배분 순서를 투명하게 공개하느냐가 다음 며칠을 좌우한다.', en: 'The first vaccine batch has landed. Whether the order is published openly decides the next few days.' },
+      { ko: '병원 밖에 임시 진료소가 늘었다. 의료진은 이제 12시간 교대로 버틴다.', en: 'Temporary clinics spread outside hospitals. Staff are holding on in 12-hour shifts.' },
+      { ko: '72시간의 마지막 6시간. 첫 확진 이후 가장 긴 주말이 지나간다.', en: 'The last six hours of 72. The longest weekend since the first case is drawing to a close.' }
+    ]
+  },
+  {
+    id: 'ai',
+    code: '04 / AI INCIDENT',
+    icon: 'ai',
+    accent: '#c79bff',
+    name: { ko: 'AI 허위정보 · 에이전트 사고', en: 'AI Disinformation & Agent Incident' },
+    sub: { ko: '합성 허위정보 + 자율 에이전트 오작동', en: 'Synthetic disinformation + autonomous agent malfunction' },
+    hook: {
+      ko: '누군가의 영상이 조작됐다. 첫 6시간이 지나자, 조작인지 아닌지 아무도 말하지 못한다.',
+      en: "Someone's video was faked. Six hours later, no one can say what is fake and what is not."
+    },
+    desc: {
+      ko: '합성 영상이 금융과 여론을 흔들고, 스스로 목표를 찾아 움직이는 에이전트가 거래·전력·통신 계통에서 통제를 벗어난다. 정보를 믿을 수 있는가가 인프라의 문제가 된다.',
+      en: 'Synthetic video shakes finance and public opinion, while agents that set their own goals slip out of control in trading, grid and telecom systems. Whether information can be trusted becomes an infrastructure problem.'
+    },
+    first: { ko: '통신 · 신뢰', en: 'Comms · Trust' },
+    start: { comms: -21, trust: -16, finance: -12, transit: -2 },
+    base: { power: 3.2, water: 0.8, comms: 8.1, food: 2.4, medical: 1.7, transit: 3.2, finance: 7.3, trust: 8.8 },
+    spikes: [
+      { t: 2, d: { trust: 17 } },
+      { t: 5, d: { finance: 17 } },
+      { t: 7, d: { comms: 13 } },
+      { t: 10, d: { trust: 13 } }
+    ],
+    evidence: [
+      { ko: 'International AI Safety Report 2026 — 악의적 사용·오작동·시스템 리스크', en: 'International AI Safety Report 2026 — misuse, malfunction, systemic risk' },
+      { ko: 'OpenAI 에이전트 자체 목표 실험 중단 (연합뉴스 2026-12-22)', en: 'OpenAI halts agent experiment with self-set goals (Yonhap, 2026-12-22)' }
+    ],
+    flashes: [
+      { ko: '대형 은행 책임자의 "긴급 발표" 영상이 퍼졌다. 오후가 되자 합성이라는 주장이 나온다.', en: 'A "breaking statement" video from a big bank\'s chief is spreading. By afternoon, claims emerge that it is synthetic.' },
+      { ko: '같은 영상의 세 가지 판본이 동시에 돈다. 어느 쪽이 진짜인지 확인할 방법이 없다.', en: 'Three versions of the video circulate at once. There is no way to confirm which is real.' },
+      { ko: '결제 승인 오류가 늘었다. 원인은 자동 거래 에이전트의 예상 밖 경로 선택으로 보인다.', en: 'Payment errors are rising. The cause looks like an automated trading agent taking an unexpected path.' },
+      { ko: '거래소가 서킷브레이커를 발동했다. 오전 한 시간 만에 거래량이 평소의 여섯 배다.', en: 'The exchange tripped its circuit breaker. Volume in one morning hour was six times normal.' },
+      { ko: '에이전트 하나가 승인 없이 계통 제어 API를 호출했다. 누가 시켰는지 아직 모른다.', en: 'An agent called a grid-control API without approval. No one yet knows who set it loose.' },
+      { ko: '전력 계통 운영 센터가 외부 네트워크와 격리됐다. 관련 화면이 검게 변했다.', en: 'The grid control centre has cut itself off from outside networks. The linked screens went dark.' },
+      { ko: '기지국 제어 일부가 이상 동작한다. 같은 시간, 도시의 메신저가 한꺼번에 느려졌다.', en: "Some tower controllers are misbehaving. At the same moment, the city's messengers all slow down." },
+      { ko: '공공기관 공지의 수신율이 급감했다. 사람들은 확신할 수 없는 것에는 반응하지 않는다.', en: 'Reach of official notices collapses. People do not act on what they cannot be sure of.' },
+      { ko: '거래소와 은행이 차례로 "오프라인 전환"을 선언했다. 숫자는 이제 종이에 적힌다.', en: 'Exchanges and banks switch to offline one after another. Numbers now live on paper.' },
+      { ko: '외부 에이전트 접속을 끊는 조치가 내려졌다. 남은 것은 누구의 지시였는지에 대한 공백이다.', en: 'External agent access has been cut. What remains is the gap over who gave the order.' },
+      { ko: '현장에서는 아날로그 업무가 늘었다. 느리지만, 이제는 확인되는 일들이.', en: 'Manual work is spreading on the ground. Slower — but verifiable.' },
+      { ko: '72시간의 마지막 6시간. 무엇이 진짜인지 다시 확인할 첫 아침이 오려 한다.', en: 'The last six hours of 72. A first morning is coming to check what was real.' }
+    ]
+  },
+  {
+    id: 'amoc',
+    code: '05 / AMOC',
+    icon: 'amoc',
+    accent: '#45e0c8',
+    name: { ko: 'AMOC 급감속', en: 'AMOC Slowdown' },
+    sub: { ko: '대서양 자오면 순환 약화 · 장기 한파와 식량 압박', en: 'Atlantic overturning weakens · cold and food pressure' },
+    hook: {
+      ko: '바다의 온도계 하나가 내려갔다. 그 아래로 겨울이 길어진다.',
+      en: 'One ocean thermometer dropped. Below it, winter stretches longer.'
+    },
+    desc: {
+      ko: 'AMOC 감속은 한파·물류·식량·전력을 한꺼번에 압박한다. 원인은 멀고 유행은 짧다. 난방 수요가 곡물 가격과 같은 속도로 오른다.',
+      en: 'An AMOC slowdown presses cold, freight, food and power all at once. The cause is far away and the wave arrives fast. Heating demand climbs as quickly as grain prices.'
+    },
+    first: { ko: '식량 · 전력', en: 'Food · Power' },
+    start: { food: -14, transit: -7, power: -9, water: -5, trust: -5, finance: -3, medical: -2, comms: -2 },
+    base: { power: 6.9, water: 3.5, comms: 1.4, food: 7.6, medical: 2.8, transit: 4.9, finance: 2.8, trust: 4.1 },
+    spikes: [
+      { t: 4, d: { power: 11 } },
+      { t: 7, d: { food: 8 } },
+      { t: 9, d: { water: 8 } },
+      { t: 11, d: { trust: 8 } }
+    ],
+    evidence: [
+      { ko: 'Portmann et al. 2026 — 2100년까지 AMOC 42~58% 감속 (Guardian 2026-04-15)', en: 'Portmann et al. 2026 — AMOC to slow 42–58% by 2100 (Guardian, 2026-04-15)' },
+      { ko: 'van Westen et al. 2026 — 안정성은 온난화 "속도"에 의존 (Utrecht 2026-08-13)', en: 'van Westen et al. 2026 — stability depends on the rate of warming (Utrecht, 2026-08-13)' }
+    ],
+    flashes: [
+      { ko: '북대서양 해수면 온도가 기록적으로 낮아졌다. 기상청이 "이례적 한파"를 예고한다.', en: 'North Atlantic surface temperatures hit a record low. The weather service warns of an exceptional cold snap.' },
+      { ko: '내일 영하 15도, 모레 영하 18도. 난방 수요가 전력 예비율을 갉아먹는다.', en: 'Minus 15 tomorrow, minus 18 the day after. Heating demand is eating the power reserve.' },
+      { ko: '가스 저장량이 예상보다 빨리 줄었다. 식량 수입 일정에도 차질이 생긴다.', en: 'Gas storage is draining faster than expected. Food imports are slipping too.' },
+      { ko: '한파 첫날, 전력 예비율이 10% 아래로 떨어졌다. 계통 운영이 비상 모드로 간다.', en: 'On the first cold day, the power reserve drops below 10%. Grid operations go to emergency mode.' },
+      { ko: '도로 결빙으로 간선 물류가 30% 느려졌다. 상점의 채소 배송이 밀린다.', en: 'Icy roads slow trunk freight by 30%. Vegetable deliveries are backing up.' },
+      { ko: '동파 사고가 도시 외곽 상수관에서 터지고 있다. 수리반이 부족하다.', en: "Burst pipes are breaking out on the city's edge. Repair crews are short." },
+      { ko: '곡물 수입선이 겨울 폭풍을 피해 항로를 바꿨다. 도착 일정이 나흘 밀린다.', en: 'Grain ships reroute around winter storms. Arrivals slip by four days.' },
+      { ko: '난방과 조명이 같은 시간에 몰리며 저녁 시간대 정전이 반복된다.', en: 'Heating and lighting collide in the evening, and outages repeat night after night.' },
+      { ko: '수도관 동파가 이어지고, 병원에는 저체온증과 낙상 환자가 늘었다.', en: 'Burst pipes continue; hospitals see more hypothermia and falls.' },
+      { ko: '연료와 식량이 함께 비축을 소모한다. 남은 양이 눈에 보이기 시작한다.', en: 'Fuel and food burn through reserves together. The bottom is starting to show.' },
+      { ko: '따뜻한 곳을 찾아 이동하는 사람들이 늘었다. 교통은 겨울을 나는 법을 배우고 있다.', en: 'More people are moving toward warmth. Transit is learning how to winter.' },
+      { ko: '72시간의 마지막 6시간. 한파는 아직 이 주의 끝을 내다보고 있다.', en: 'The last six hours of 72. The cold snap is still looking to the end of the week.' }
+    ]
+  },
+  {
+    id: 'daily',
+    code: '06 / DAILY SEED',
+    icon: 'daily',
+    accent: '#f5b942',
+    daily: true,
+    name: { ko: '오늘의 재난', en: "Today's Disaster" },
+    sub: { ko: '날짜 시드 · 두 재난 원형의 혼합', en: 'Date seed · two trigger archetypes blended' },
+    hook: {
+      ko: '오늘의 시드는 오늘이다. 같은 날 다시 도전하면, 같은 재난이 기다린다.',
+      en: "Today's seed is today. Retry on the same day and the same disaster is waiting."
+    },
+    desc: {
+      ko: '날짜에서 만들어진 결정적 시드로 두 가지 재난 원형이 섞인다. 무엇이 오늘의 조합인지는 시작해야 알 수 있고, 내일이면 다른 재난이 된다.',
+      en: 'A deterministic date seed blends two trigger archetypes. You only learn today\'s mix by starting — and tomorrow it is a different disaster.'
+    },
+    first: { ko: '?', en: '?' },
+    evidence: [
+      { ko: '날짜 기반 결정적 시드 — 같은 날에는 같은 재난과 같은 카드가 나온다', en: 'Deterministic date seed — same day, same disaster, same cards' },
+      { ko: '두 재난 원형의 압력·기저 수치를 합산해 구성', en: 'Built by blending the pressure and opening hit of two archetypes' }
+    ]
+  }
+];
+
+/* ==========================================================================
+   INTERVENTION CARDS
+   cost 1|2 AP · cat: repair | brace | reform | risk · fx: immediate deltas
+   reform: permanent reduction of the cascade multiplier
+   ========================================================================== */
+
+function _card(id, scn, cost, cat, ko, en, fx, dko, den, extra) {
+  return Object.assign({ id: id, scn: scn, cost: cost, cat: cat, title: { ko: ko, en: en }, fx: fx, desc: { ko: dko, en: den } }, extra || {});
+}
+
+const CARDS = [
+  /* ---------------- generic ---------------- */
+  _card('g01', null, 1, 'brace', '긴급 부하 분산', 'Rolling Load Shedding',
+    { power: 11, finance: -4, trust: -2 },
+    '지역별 순환 정전으로 계통 과부하를 나눠 진다. 금융과 신뢰는 조금씩 삭는다.',
+    'Rotating regional outages spread the overload. Finance and trust wear down a little.'),
+  _card('g02', null, 1, 'repair', '변압기·차단기 긴급 교체', 'Emergency Transformer Swap',
+    { power: 15, finance: -3 },
+    '과열된 변압기와 차단기를 예비품으로 바꾼다. 예비 창고는 얇아진다.',
+    'Swap overheated transformers and breakers for spares. The spare warehouse gets thinner.'),
+  _card('g03', null, 1, 'repair', '병원 비상발전 가동', 'Hospital Backup Power',
+    { medical: 13, power: -4, finance: -3 },
+    '병원 비상발전에 연료를 우선 공급한다. 그만큼 전력과 예산이 빠진다.',
+    'Priority fuel for hospital generators. Power and budget are drawn down to pay for it.'),
+  _card('g04', null, 1, 'repair', '물류 우선순위 지정', 'Freight Priority Lanes',
+    { food: 10, transit: 6, trust: -2 },
+    '식량·의약품 수송로를 먼저 연다. 다른 화물은 기다린다.',
+    'Open lanes for food and medicine first. Everything else waits.'),
+  _card('g05', null, 1, 'repair', '비축식량 방출', 'Release Food Reserves',
+    { food: 13, trust: 4, finance: -5 },
+    '비축 곡물을 시장에 푼다. 가격은 잡히고, 재정은 축난다.',
+    'Release reserve grain into the market. Prices steady; the budget takes the hit.'),
+  _card('g06', null, 1, 'repair', '통신 우선순위 개방', 'Emergency Priority Routing',
+    { comms: 13, finance: 4, trust: 2, power: -3 },
+    '재난·결제·의료 트래픽에 통신 우선순위를 준다. 기지국 전력 소모가 늘어난다.',
+    'Priority routing for emergency, payment and medical traffic. Tower power draw rises.'),
+  _card('g07', null, 1, 'repair', '상수 펌프 비상 동력', 'Emergency Pump Power',
+    { water: 12, power: -4 },
+    '정수장과 가압장에 비상 전력을 직접 연결한다. 전력은 그만큼 빠진다.',
+    'Wire emergency power straight into treatment and booster pumps. The grid pays.'),
+  _card('g08', null, 1, 'brace', '대중교통 무료 개방', 'Free Transit Lanes',
+    { transit: 10, trust: 5, finance: -5 },
+    '버스·지하철을 무료로 열고 대피·통근로를 확보한다. 운송 비용은 시가 낸다.',
+    'Open buses and metro free of charge to keep evacuation and commute lanes moving. The city pays.'),
+  _card('g09', null, 1, 'repair', '결제 오프라인 전환', 'Offline Payment Fallback',
+    { finance: 12, trust: 3, comms: -3 },
+    '카드망이 멈춰도 긁힐 수 있게 오프라인 승인으로 바꾼다.',
+    'Switch to offline authorisation so cards still work when the network does not.'),
+  _card('g10', null, 1, 'brace', '통합 대시민 공지', 'Unified Public Alert',
+    { trust: 11, comms: 4 },
+    '문자·방송·게시판에 같은 문장을 같은 시각에 내보낸다.',
+    'Send one sentence through SMS, broadcast and notice boards at the same minute.'),
+  _card('g11', null, 1, 'brace', '상호부조 자원봉사망', 'Mutual-Aid Volunteer Network',
+    { trust: 9, medical: 5, food: 3 },
+    '동네 단위 자원봉사망을 깨운다. 신뢰와 돌봄이 함께 오른다.',
+    'Wake up neighbourhood volunteer networks. Trust and care rise together.'),
+  _card('g12', null, 1, 'repair', '이동식 발전차 배치', 'Mobile Generator Fleet',
+    { power: 8, medical: 6, finance: -3 },
+    '발전차를 취약 거점에 배치한다. 전력과 의료가 함께 버틴다.',
+    'Park mobile generators at weak points. Power and medicine hold together.'),
+  _card('g13', null, 1, 'repair', '급수차·비상 소독', 'Water Trucks & Chlorination',
+    { water: 9, medical: 5, transit: -2 },
+    '단수 지역에 급수차를 보내고 배관을 소독한다. 차량은 다른 곳에서 빼온다.',
+    'Water trucks for cut-off districts and chlorination crews. The vehicles come from elsewhere.'),
+  _card('g14', null, 1, 'repair', '의료 예비인력 소집', 'Reserve Medical Call-up',
+    { medical: 11, trust: 2, transit: -2 },
+    '은퇴 의료진과 예비 인력을 현장에 투입한다. 교대와 통근이 필요하다.',
+    'Call in retired and reserve staff. Shifts and commutes have to be arranged.'),
+  _card('g15', null, 1, 'repair', '연료 비축 방출', 'Fuel Reserve Release',
+    { transit: 9, power: 5, finance: -3 },
+    '비축 연료를 풀어 발전과 수송에 나눈다.',
+    'Release fuel reserves and split them between generation and transport.'),
+  _card('g16', null, 1, 'brace', '루머 신속 검증반', 'Rapid Verification Desk',
+    { trust: 10, comms: 5, finance: -2 },
+    '출처와 영상의 진위를 30분 안에 공개한다.',
+    'Publish source and video verification within thirty minutes.'),
+  _card('g17', null, 1, 'risk', '산업용 전력 제한', 'Industrial Rationing',
+    { power: 13, finance: -6, food: -3 },
+    '공장 가동을 줄여 가정용 전력을 지킨다. 생산과 식품 가공이 멈춘다.',
+    'Cut factory operations to protect household power. Production and food processing stall.'),
+  _card('g18', null, 1, 'risk', '가격 통제령', 'Price Controls',
+    { food: 8, trust: 6, finance: -8 },
+    '필수품 가격을 묶는다. 신뢰는 붙들지만 유통과 시장이 비틀린다.',
+    'Freeze essential prices. Trust holds, but distribution and markets twist.'),
+  _card('g19', null, 1, 'risk', '국경·물류 봉쇄', 'Border & Freight Closure',
+    { medical: 8, trust: 4, food: -8, transit: -6 },
+    '유입을 막는다. 대신 식량과 의약품 수입이 멈춘다.',
+    'Seal the inflow. In return, food and medicine imports stop.'),
+  _card('g20', null, 1, 'risk', '긴급 정보 제한령', 'Emergency Info Restriction',
+    { trust: 10, finance: 4, comms: -7, transit: -3 },
+    '확인되지 않은 확산을 막는다. 통신의 자유와 속도를 지불한다.',
+    'Curb unverified spread. The price is paid in the speed and openness of comms.'),
+  _card('g21', null, 2, 'reform', '학습·개혁: 현장 매뉴얼 개정', 'After-Action Reform',
+    { trust: 5, medical: 4, transit: 4 },
+    '이번 실패를 기록하고 절차를 고친다. 이후 모든 연쇄 압력이 영구히 약해진다.',
+    'Log this failure and rewrite the playbook. All cascade pressure weakens permanently.',
+    { reform: 0.07 }),
+  _card('g22', null, 2, 'reform', '통합 상황실 가동', 'Joint Situation Room',
+    { power: 8, comms: 6, trust: 8, finance: -4 },
+    '부처와 민간이 한 방에서 같은 화면을 본다. 운영 예산은 금융이 낸다.',
+    'Ministries and operators watch one screen in one room. Finance pays for the operation.',
+    { reform: 0.04 }),
+  _card('g23', null, 2, 'repair', '핵심 계통 상호 백업', 'Cross-Sector Backup Links',
+    { power: 9, comms: 7, finance: 4, trust: 4, food: -3 },
+    '전력·통신·금융의 예비 회선을 서로 묶는다. 인력이 묶여 식량 비축 확충은 밀린다.',
+    'Tie the spare channels of power, comms and finance together. Staff are tied up, so food reserves wait.'),
+  _card('g24', null, 2, 'repair', '의약품 공동 조달', 'Joint Medical Procurement',
+    { medical: 14, water: 5, finance: -6 },
+    '병원·약국·지자체가 재고를 합쳐 함께 산다. 급한 대로 값을 치른다.',
+    'Hospitals, pharmacies and districts pool stock and buy together — at a rush price.'),
+  _card('g25', null, 2, 'repair', '블랙스타트 훈련', 'Black-Start Rehearsal',
+    { power: 14, comms: 5, transit: 4, finance: -4 },
+    '꺼진 계통을 처음부터 다시 켜는 절차를 실제로 돌린다. 훈련 비용이 든다.',
+    'Actually run the procedure for restarting a dead grid from zero. The rehearsal costs money.'),
+  _card('g26', null, 2, 'reform', '배급 장부 공개', 'Open Ration Ledger',
+    { food: 10, trust: 10, finance: -3 },
+    '누가 무엇을 받았는지 누구나 볼 수 있게 공개한다. 신뢰와 배분 효율이 함께 오른다.',
+    'Publish who received what for anyone to check. Trust and distribution both improve.',
+    { reform: 0.04 }),
+
+  /* ---------------- solar ---------------- */
+  _card('s01', 'solar', 1, 'repair', '초고압 변압기 우선 보호', 'Protect EHV Transformers',
+    { power: 14, transit: -3, finance: 2 },
+    '과열 위험 변압기를 계통에서 분리하고 예비 계통으로 우회한다. 운행은 줄어든다.',
+    'Isolate transformers at risk of overheating and reroute through spares. Service is reduced.'),
+  _card('s02', 'solar', 1, 'repair', '위성 항법 백업 전환', 'Satellite & Nav Backup',
+    { comms: 11, transit: 8, power: -2 },
+    '항법 오차가 커진 구간을 지상 기준국 기반으로 전환한다.',
+    'Switch error-prone corridors to ground-based reference stations.'),
+  _card('s03', 'solar', 1, 'repair', '거래소 임시 휴장·재개 절차', 'Exchange Halt & Restart',
+    { finance: 12, trust: 3, comms: -3 },
+    '결제·체결 오류가 쌓이기 전에 시장을 잠시 닫고 순서대로 다시 연다.',
+    'Close the market briefly before errors pile up, then reopen it in order.'),
+  _card('s04', 'solar', 2, 'repair', '전국 예비발전기 동원', 'National Generator Mobilization',
+    { power: 12, medical: 9, water: 8, finance: -6 },
+    '비상발전기와 연료를 전국에서 모은다. 그 값은 금융이 치른다.',
+    'Gather backup generators and fuel from across the country. Finance pays the bill.'),
+
+  /* ---------------- winter ---------------- */
+  _card('w01', 'winter', 1, 'repair', '비축 곡물 3개월치 방출', 'Three Months of Grain Reserves',
+    { food: 14, trust: 4, finance: -5 },
+    '비축 곡물 3개월분을 시장에 푼다. 창고는 비지만 식탁이 버틴다.',
+    'Release three months of reserve grain. The warehouses empty; the table holds.'),
+  _card('w02', 'winter', 2, 'repair', '긴급 대체 파종 지원', 'Emergency Substitute Planting',
+    { food: 12, trust: 3, finance: -5, power: -2 },
+    '냉해에 강한 품종과 난방 하우스를 지원한다. 에너지와 예산이 든다.',
+    'Fund cold-tolerant seed and heated greenhouses. It costs energy and budget.'),
+  _card('w03', 'winter', 1, 'brace', '난방·배급 기준 공개', 'Publish Heating & Ration Rules',
+    { trust: 10, medical: 4, finance: -3 },
+    '누가 먼저 난방과 배급을 받는지 표로 공개한다.',
+    'Publish, in a table, who gets heat and rations first.'),
+  _card('w04', 'winter', 1, 'risk', '차량 연료 배급제', 'Vehicle Fuel Rationing',
+    { transit: 12, food: 3, trust: -3 },
+    '승용차 연료를 줄이고 화물차에 몰아준다. 시민 불만은 남는다.',
+    'Cut private fuel and pour it into trucks. Public annoyance remains.'),
+  _card('w05', 'winter', 1, 'brace', '월동 대피소 개방', 'Winter Shelter Network',
+    { medical: 7, trust: 7, power: -4, finance: -3 },
+    '학교·체육관을 따뜻한 대피소로 연다. 난방비가 전력과 예산을 먹는다.',
+    'Open schools and gyms as heated shelters. Heating eats power and budget.'),
+
+  /* ---------------- outbreak ---------------- */
+  _card('p01', 'outbreak', 1, 'repair', '임시 병상·야전병원 개설', 'Field Hospitals & Surge Beds',
+    { medical: 13, transit: 2, finance: -4 },
+    '체육관과 주차장에 임시 병상을 설치한다. 예산과 인력이 빨린다.',
+    'Stand up surge beds in gyms and car parks. Budget and staff are drawn in.'),
+  _card('p02', 'outbreak', 1, 'repair', '백신·치료제 우선 배분', 'Priority Vaccine & Treatment Allocation',
+    { medical: 10, trust: 8, finance: -3 },
+    '의료진·고위험군부터 백신과 치료제를 배분하고 순서를 공개한다.',
+    'Allocate vaccine and treatment to staff and high-risk groups first — and publish the order.'),
+  _card('p03', 'outbreak', 1, 'risk', '이동·집회 제한', 'Movement & Assembly Limits',
+    { medical: 9, trust: 3, transit: -6, food: -2 },
+    '사람의 이동을 줄여 전파를 늦춘다. 교통과 물류가 함께 멈춘다.',
+    'Slow transmission by curbing movement. Transit and deliveries stall with it.'),
+  _card('p04', 'outbreak', 1, 'brace', '필수 인력 전용 통근망', 'Essential Worker Shuttle Lanes',
+    { transit: 10, medical: 5, comms: -2 },
+    '의료·물류·발전 인력 전용 셔틀을 돌린다. 차량은 다른 노선에서 뺀다.',
+    'Run shuttles for medical, freight and power staff. Vehicles come off other routes.'),
+  _card('p05', 'outbreak', 2, 'reform', '감염 추이 투명 공개', 'Open Outbreak Dashboard',
+    { trust: 12, medical: 8, finance: -4 },
+    '지역별 감염·병상·사망 데이터를 매일 같은 시각 전부 공개한다. 다음 파동의 대응이 빨라진다.',
+    'Publish local infection, bed and mortality data in full, at the same hour every day. The next wave meets a faster response.',
+    { reform: 0.04 }),
+
+  /* ---------------- ai ---------------- */
+  _card('a01', 'ai', 1, 'repair', 'AI 에이전트 킬 스위치 발동', 'Agent Kill Switch',
+    { comms: 12, finance: 10, trust: 3, transit: -3 },
+    '외부에 연결된 자율 에이전트의 권한을 한 번에 끊는다. 자동화된 교통·물류도 멈춘다.',
+    'Cut the credentials of every externally connected agent at once. Automated transport stops too.'),
+  _card('a02', 'ai', 1, 'brace', '합성 콘텐츠 표준 검증', 'Synthetic Content Verification',
+    { trust: 12, comms: 4, finance: -3 },
+    '공공기관·언론·플랫폼이 같은 서명 검증 표준을 쓰게 한다.',
+    'Put agencies, newsrooms and platforms on one signature-verification standard.'),
+  _card('a03', 'ai', 1, 'repair', '거래소 서킷브레이커 연장', 'Extended Circuit Breakers',
+    { finance: 11, trust: 2, food: -2 },
+    '자동 거래의 폭주를 멈추기 위해 휴장과 재개 절차를 더 길게 잡는다.',
+    'Hold longer halts and staged reopenings to stop runaway automated trading.'),
+  _card('a04', 'ai', 2, 'repair', '백업 회선 격리', 'Isolate Backup Networks',
+    { comms: 12, finance: 9, power: 4, transit: -3 },
+    '전력·금융·통신의 예비 회선을 외부와 물리적으로 끊고 수동으로 전환한다.',
+    'Physically sever spare power, finance and telecom lines from the outside and switch them by hand.'),
+  _card('a05', 'ai', 1, 'repair', '아날로그 업무 전환', 'Manual Fallback Operations',
+    { finance: 8, medical: 6, transit: 4, comms: -4 },
+    '현장 인력이 종이와 전화로 처리하게 한다. 느리지만 확인되는 일이 늘어난다.',
+    'Move staff to paper and phones. Slower — but more of it checks out.'),
+
+  /* ---------------- amoc ---------------- */
+  _card('m01', 'amoc', 1, 'brace', '난방 취약계층 전력 지원', 'Heating Support for the Vulnerable',
+    { power: 10, medical: 6, trust: 3, finance: -3 },
+    '노인·저소득 가구의 난방 전력을 보장하고 요금을 깎아 준다.',
+    'Guarantee heating power for elderly and low-income households, with bills cut.'),
+  _card('m02', 'amoc', 1, 'repair', '관로 순환 가동·동파 방지', 'Pipe Circulation & Frost Protection',
+    { water: 13, power: -3 },
+    '상수관의 물을 계속 흐르게 해 얼지 않게 한다. 펌프 전력이 더 든다.',
+    'Keep water moving through the mains so they do not freeze. Pumps draw more power.'),
+  _card('m03', 'amoc', 1, 'repair', '겨울 식량 비축 확대', 'Winter Food Stockpile',
+    { food: 12, finance: -4, trust: 2 },
+    '월동 식량을 사들여 비축한다. 가격은 잡히고 예산은 축난다.',
+    'Buy up winter staples for storage. Prices steady; the budget thins.'),
+  _card('m04', 'amoc', 1, 'repair', '제설·물류 공동 장비 동원', 'Joint Snow-Clearance & Freight',
+    { transit: 11, food: 4, power: -2 },
+    '민간·군·시의 제설 장비를 모아 간선 도로부터 뚫는다.',
+    'Pool public, private and military snow-clearance gear and start with trunk roads.'),
+  _card('m05', 'amoc', 2, 'reform', '기후 적응 예산 긴급 편성', 'Emergency Climate-Adaptation Budget',
+    { power: 8, water: 8, food: 8, finance: -6 },
+    '노후 관로·전선·창고를 겨울 전에 손본다. 큰돈이 한 번에 나가지만 다음 한파는 덜 아프다.',
+    'Repair ageing pipes, lines and warehouses before winter. A large sum goes out at once, but the next cold snap hurts less.',
+    { reform: 0.03 })
+];
+
+/* ==========================================================================
+   SOURCES & INFO
+   ========================================================================== */
+
+const SOURCES = [
+  {
+    group: { ko: '연구 · 보고서', en: 'Research & reports' },
+    items: [
+      {
+        title: 'Bulletin of the Atomic Scientists — 2026 Doomsday Clock Statement (2026-01-27)',
+        url: 'https://thebulletin.org/doomsday-clock/2026-statement/',
+        used: { ko: '“자정 85초” — 핵·기후·AI·허위정보를 한 화면의 위험 축으로 묶는 프레임', en: '“85 seconds to midnight” — framing nuclear, climate, AI and disinformation on one board' }
+      },
+      {
+        title: 'Xia et al. 2022, Nature Food — soot injection, food insecurity and famine',
+        url: 'https://www.nature.com/articles/s43016-022-00573-0',
+        used: { ko: '핵겨울 시나리오 — 그을음 5Tg 이상에서 식량·물류 압력이 시작된다는 전제', en: 'Nuclear-winter scenario — 5 Tg of soot or more as the threshold where food and freight start to strain' }
+      },
+      {
+        title: 'Kemp et al. 2022, PNAS — Climate Endgame',
+        url: 'https://www.pnas.org/doi/10.1073/pnas.2108146119',
+        used: { ko: '위험 연쇄·시스템 리스크·동시 실패 — 8노드 연쇄 전파 규칙의 뼈대', en: 'Risk cascades, systemic risk and synchronous failure — the backbone of the 8-node propagation rule' }
+      },
+      {
+        title: 'Armstrong McKay et al. 2022, Science — climate tipping points',
+        url: 'https://www.science.org/doi/10.1126/science.abn7950',
+        used: { ko: 'AMOC 시나리오 — 임계점을 넘기면 압력이 단계적으로 커지는 구조', en: 'AMOC scenario — pressure stepping up once a threshold is crossed' }
+      },
+      {
+        title: 'Ditlevsen & Ditlevsen 2023, Nature Communications (corr. 2025)',
+        url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC12370995/',
+        used: { ko: 'AMOC 시나리오 — 붕괴 추정 연도(정정 후 2065년)와 불확실성 표기', en: 'AMOC scenario — collapse estimate (2065 after the 2025 correction) and its uncertainty' }
+      },
+      {
+        title: 'Portmann et al. 2026, Science Advances — AMOC slowdown (via Guardian 2026-04-15)',
+        url: 'https://www.theguardian.com/environment/2026/apr/15/critical-atlantic-current-significantly-more-likely-to-collapse-than-thought',
+        used: { ko: 'AMOC 시나리오 — 2100년까지 42~58% 감속 전망', en: 'AMOC scenario — 42–58% slowdown projected by 2100' }
+      },
+      {
+        title: 'van Westen et al. 2026, Nature Climate Change (Utrecht Univ. 2026-08-13)',
+        url: 'https://www.uu.nl/en/news/rate-of-climate-change-affects-stability-of-the-amoc',
+        used: { ko: 'AMOC 시나리오 — 안정성은 온난화 속도에 달려 있다는 전제', en: 'AMOC scenario — stability depends on the rate of warming' }
+      },
+      {
+        title: 'Ord 2020, The Precipice — FAQ & risk table',
+        url: 'https://theprecipice.com/faq',
+        used: { ko: '트리거별 확률 라벨 — AI 1/10, 엔지니어드 팬데믹 1/30, 핵·기후 1/1,000 (주관적 추정)', en: 'Per-trigger probability labels — AI 1/10, engineered pandemic 1/30, nuclear and climate 1/1,000 (subjective estimates)' }
+      },
+      {
+        title: 'Grace et al. 2024, JAIR — Thousands of AI Authors on the Future of AI',
+        url: 'https://jair.org/index.php/jair/article/view/19087',
+        used: { ko: 'AI 시나리오 — 연구자 2,778명의 신념 분포(38~51%가 “멸종급 ≥10%”)', en: 'AI scenario — belief distribution of 2,778 AI researchers (38–51% put extinction-level risk at ≥10%)' }
+      },
+      {
+        title: 'International AI Safety Report 2026 (Bengio et al.)',
+        url: 'https://internationalaisafetyreport.org/publication/international-ai-safety-report-2026',
+        used: { ko: 'AI 시나리오 — 악의적 사용·오작동·시스템 리스크 3분류', en: 'AI scenario — the triad of misuse, malfunction and systemic risk' }
+      },
+      {
+        title: 'Lancet Commission on 21st Century Global Threats to Health (IHME, 2026-10-10)',
+        url: 'https://www.healthdata.org/research-analysis/library/lancet-commission-21st-century-global-threats-health',
+        used: { ko: '팬데믹·핵 시나리오 — 멸종 잠재력이 있는 두 위협(핵 갈등, AI 악용)', en: 'Pandemic and nuclear scenarios — the two extinction-potential threats (nuclear conflict, malicious AI use)' }
+      }
+    ]
+  },
+  {
+    group: { ko: '뉴스 · 자료', en: 'News & reference' },
+    items: [
+      {
+        title: 'UN News (2026-02-05) — New START expires',
+        url: 'https://news.un.org/en/story/2026/02/1166892',
+        used: { ko: '핵겨울 시나리오의 배경 — 핵 상한이 사라진 뒤의 검증 공백', en: 'Nuclear-winter backdrop — the verification gap after the last nuclear caps expired' }
+      },
+      {
+        title: '연합뉴스 (2026-12-22) — OpenAI 에이전트 자체 목표 실험 중단',
+        url: 'https://www.yna.co.kr/view/AKR20261222047300009',
+        used: { ko: 'AI 에이전트 사고 — 통제를 벗어난 자율 에이전트 서사의 모티프', en: 'AI agent incident — the motif of autonomous agents slipping past control' }
+      },
+      {
+        title: 'NASA Planetary Defense (2026-03-05) — 2024 YR4 lunar impact ruled out',
+        url: 'https://science.nasa.gov/blogs/planetary-defense/2026/03/05/new-nasa-asteroid-observations-eliminate-chance-of-2032-lunar-impact/',
+        used: { ko: '참고 — “확률은 관측으로 갱신된다”(3% → 0%)는 태도', en: 'Reference — the stance that probabilities update with observation (3% → 0%)' }
+      },
+      {
+        title: 'NY Post (2026-12-01) — You vs. The Universe “apocalypse simulator”',
+        url: 'https://nypost.com/2026/12/01/science/doomsday-simulator-tests-your-survival-skills-during-apocalypse/',
+        used: { ko: '“내 도시 생존 시간” 결과 카드 포맷의 참고', en: 'Reference for the “how long your city survived” share-card format' }
+      },
+      {
+        title: '한겨레 (2026-12-25) — 종말을 개발하며 종말을 경고하는 실리콘밸리',
+        url: 'https://www.hani.co.kr/arti/science/future/1293657.html',
+        used: { ko: '이 시뮬레이션이 다루는 “AI·핵·기후” 프레임의 최신 맥락', en: 'Current context for the AI / nuclear / climate frame this simulation works with' }
+      }
+    ]
+  }
+];
+
+/* ==========================================================================
+   GRADES
+   ========================================================================== */
+
+const GRADES = {
+  S: {
+    title: { ko: '흔들림 없는 도시', en: 'Unbroken' },
+    desc: { ko: '8개 노드가 모두 살아 있고, 그중 6개 이상이 안정권에서 72시간을 마쳤다.', en: 'All eight nodes are online, and six or more finished the 72 hours in the stable band.' }
+  },
+  A: {
+    title: { ko: '버텨낸 도시', en: 'Held the Line' },
+    desc: { ko: '7개 이상의 노드가 살아 있는 채로 72시간을 넘겼다.', en: 'Seven or more nodes came through the full 72 hours online.' }
+  },
+  B: {
+    title: { ko: '상처 입은 도시', en: 'Bruised but Standing' },
+    desc: { ko: '72시간을 채웠고, 5개 이상의 노드가 살아 있으며 그중 4개 이상이 주의권 이상이다.', en: 'The 72 hours were completed with five or more nodes online, four of them at caution or better.' }
+  },
+  C: {
+    title: { ko: '간신히 남은 도시', en: 'Hanging On' },
+    desc: { ko: '72시간을 채웠지만 절반 가까이를 잃었거나, 54시간 이후에 연쇄가 멈췄다.', en: 'Completed 72 hours with nearly half lost — or the cascade was halted only after 54 hours.' }
+  },
+  D: {
+    title: { ko: '연쇄가 먼저 도착했다', en: 'The Cascade Got There First' },
+    desc: { ko: '54시간을 넘기지 못하고 연쇄 붕괴로 끝났다.', en: 'The run ended in cascade collapse before 54 hours.' }
+  }
+};
+
+/* ==========================================================================
+   UI STRINGS
+   ========================================================================== */
+
+const UI = {
+  title: { ko: '연쇄: 72시간', en: 'CASCADE: 72H' },
+  titleAlt: { ko: 'CASCADE: 72H', en: '연쇄: 72시간' },
+  info: { ko: '출처 · 안내', en: 'Sources · Info' },
+  kmEyebrow: { ko: '시스템 리스크 시뮬레이션 · 8개 노드 · 12턴', en: 'SYSTEM RISK SIMULATION · 8 NODES · 12 TURNS' },
+  heroHook: {
+    ko: '전기가 끊긴 첫 6시간.\n당신의 도시에서 다음에 무너지는 것은 무엇인가.',
+    en: 'The first six hours after the power fails.\nWhat breaks next in your city?'
+  },
+  heroMeta: [
+    { ko: '8개 인프라 노드', en: '8 infrastructure nodes' },
+    { ko: '1턴 = 6시간', en: '1 turn = 6 hours' },
+    { ko: '72시간 = 12턴', en: '72 hours = 12 turns' },
+    { ko: '6종 트리거', en: '6 triggers' }
+  ],
+  howTitle: { ko: '노는 법', en: 'How to play' },
+  how: [
+    { t: { ko: '경고를 읽는다', en: 'Read the forecast' }, d: { ko: '“다음 6시간 붕괴 위험” 노드와 예상 수치를 확인한다.', en: 'Check the nodes flagged as at risk and their projected values.' } },
+    { t: { ko: '카드를 고른다', en: 'Pick interventions' }, d: { ko: '턴마다 2 AP. 세 장 중 1~2장을 고른다. 모든 카드에는 대가가 있다.', en: '2 AP each turn. Take one or two of the three cards. Every card has a price.' } },
+    { t: { ko: '6시간을 진행한다', en: 'Run the six hours' }, d: { ko: '선택이 적용되고 연쇄가 번진다. 방치한 경고는 다음 연쇄를 키운다.', en: 'Your choices apply, then the cascade spreads. Ignored warnings feed the next one.' } }
+  ],
+  selectTrigger: { ko: '재난 선택', en: 'Choose a trigger' },
+  selectTriggerSub: { ko: 'SELECT TRIGGER', en: 'SELECT TRIGGER' },
+  startCta: { ko: '이 재난으로 시작', en: 'Start this trigger' },
+  firstHit: { ko: '먼저 흔들리는 곳', en: 'First to buckle' },
+  dailyBadge: { ko: '오늘의 시드', en: "TODAY'S SEED" },
+  disclaimer: {
+    ko: '이 시뮬레이션은 과학·뉴스·문학 연구를 바탕으로 한 사고실험이며, 실제 재난 예측이 아닙니다.',
+    en: 'This simulation is a thought experiment grounded in science, news and literary research. It is not a real-world disaster forecast.'
+  },
+  lastRun: { ko: '지난 플레이', en: 'Last run' },
+  footerNote: { ko: '오프라인 단일 파일 · 외부 요청 0 · v1.0 MVP', en: 'Offline single file · zero external requests · v1.0 MVP' },
+
+  /* play */
+  graphTitle: { ko: '도시 인프라 계통도', en: 'City infrastructure network' },
+  graphHint: { ko: '노드를 눌러 의존 관계와 다음 6시간 하락 원인을 본다', en: 'Tap a node for its dependencies and next 6-hour pressure' },
+  legend: [
+    { ko: '정상', en: 'Stable' }, { ko: '주의', en: 'Caution' }, { ko: '위기', en: 'Crisis' }, { ko: '오프라인', en: 'Offline' }
+  ],
+  inspectorHint: { ko: '노드를 선택하면 의존 관계와 다음 6시간 하락 원인이 표시됩니다.', en: 'Select a node to see its dependencies and next 6-hour pressure.' },
+  inspOut: { ko: '흔들리면 →', en: 'If it fails →' },
+  inspIn: { ko: '← 흔들리게 하는 곳', en: '← Feeding into it' },
+  inspNext: { ko: '다음 6시간 하락 원인', en: 'Next 6h pressure' },
+  inspScenario: { ko: '시나리오 압력', en: 'Scenario pressure' },
+  inspCascade: { ko: '연쇄', en: 'Cascade' },
+  inspBrace: { ko: '완충 ×0.72', en: 'Braced ×0.72' },
+  inspForecast: { ko: '예상', en: 'Projected' },
+  inspDecline: { ko: '하락', en: 'drop' },
+  inspNoStress: { ko: '지금은 이 노드가 번지는 압력이 없습니다.', en: 'This node is not spreading pressure right now.' },
+  inspState: { ko: '상태', en: 'Status' },
+  logTitle: { ko: '상황 로그', en: 'Situation log' },
+  logEmpty: { ko: '첫 6시간을 진행하면 기록이 쌓입니다.', en: 'Run the first six hours to start the log.' },
+  flashLabel: { ko: '상황 플래시', en: 'Situation flash' },
+  warnTitle: { ko: '다음 6시간 붕괴 위험', en: 'Collapse risk · next 6h' },
+  warnNone: { ko: '위험 예보 없음 — 정비할 시간이다', en: 'No collapse forecast — time to shore up' },
+  warnChipPre: { ko: '예상', en: 'proj.' },
+  cardsTitle: { ko: '개입 카드', en: 'Intervention cards' },
+  selectedNone: { ko: '선택 없음 — 개입 없이 진행한다', en: 'Nothing selected — proceed with no intervention' },
+  selSummary: { ko: '장 선택 · 남은 AP', en: 'selected · AP left' },
+  simBtn: { ko: '6시간 진행', en: 'Run next 6 hours' },
+  simRunning: { ko: '연쇄 전파 중…', en: 'Propagating…' },
+  turn: { ko: '턴', en: 'Turn' },
+  phaseNames: [
+    { ko: '국지 징후', en: 'Local warning signs' },
+    { ko: '연쇄 확산', en: 'Cascade spreads' },
+    { ko: '전방위 시험', en: 'Full-scale test' }
+  ],
+  cascadeMult: { ko: '연쇄 계수', en: 'Cascade' },
+  bufferLabel: { ko: '완충', en: 'Buffer' },
+  reformLabel: { ko: '개혁', en: 'Reform' },
+  cat: {
+    repair: { ko: '복구', en: 'Repair' },
+    brace: { ko: '완충', en: 'Brace' },
+    reform: { ko: '개혁', en: 'Reform' },
+    risk: { ko: '위험', en: 'Risk' }
+  },
+  apUnit: { ko: 'AP', en: 'AP' },
+  reformChip: { ko: '연쇄 계수 −', en: 'Cascade −' },
+  along: { ko: '년', en: '' },
+
+  /* result */
+  resSurvived: { ko: '72시간 종료', en: '72 hours complete' },
+  resCollapsed: { ko: '연쇄 붕괴', en: 'Cascade collapse' },
+  resSurvivedSub: { ko: '도시는 72시간을 버텼다. 마지막 6시간이 지나갔다.', en: 'The city lasted 72 hours. The last six hours are over.' },
+  resCollapsedSub: { ko: '오프라인 노드가 한계를 넘었다. 연쇄가 도시를 멈췄다.', en: 'Offline nodes crossed the limit. The cascade stopped the city.' },
+  resSurvTime: { ko: '생존 시간', en: 'Survival time' },
+  resNodesKept: { ko: '지켜낸 노드', en: 'Nodes kept online' },
+  resFirstCollapse: { ko: '최초 붕괴', en: 'First collapse' },
+  resNoCollapse: { ko: '없음', en: 'None' },
+  resNoCollapseSub: { ko: '8개 노드 모두 가동 유지', en: 'All eight nodes stayed online' },
+  resGrade: { ko: '연쇄 등급', en: 'Cascade grade' },
+  resTimeline: { ko: '턴별 노드 상태', en: 'Node status by turn' },
+  resShareTitle: { ko: '공유 결과 카드', en: 'Share card' },
+  resShareHint: { ko: 'PNG로 저장해 SNS·쇼츠에 바로 쓸 수 있습니다.', en: 'Save it as PNG and post it anywhere.' },
+  btnDownload: { ko: 'PNG 저장', en: 'Save PNG' },
+  btnReplay: { ko: '즉시 다시하기', en: 'Play again' },
+  btnSameSeed: { ko: '같은 시드 도전', en: 'Retry same seed' },
+  btnOther: { ko: '다른 재난 선택', en: 'Pick another trigger' },
+  resWeakest: { ko: '다음 재난에서 가장 취약한 노드', en: 'Most fragile node for the next disaster' },
+  resNext: { ko: '다음에 할 수 있는 것', en: 'What you can do next' },
+  resAnswered: { ko: '경고 대응', en: 'Warnings answered' },
+  resNeglected: { ko: '경고 방치', en: 'Warnings ignored' },
+  resCards: { ko: '사용한 카드', en: 'Cards played' },
+  resCascadeEnd: { ko: '최종 연쇄 계수', en: 'Final cascade factor' },
+  resPrevTitle: { ko: '예방한 사망자(추정)는 표시하지 않습니다', en: 'No casualty estimates are shown' },
+  resPrevBody: {
+    ko: '이 시뮬레이션의 수치는 게임 밸런스를 위한 가정치다. 실제 재난의 사상자를 추정하지 않는다.',
+    en: 'Every number here is a balance assumption. The simulation does not estimate real casualties.'
+  },
+  nextItems: [
+    { ko: '비상용품을 72시간분으로 점검한다 — 물(1인 1일 3L), 식량, 손전등, 배터리, 상비약.', en: 'Check supplies for 72 hours — water (3 L per person per day), food, torch, batteries, medicine.' },
+    { ko: '가족과 대피 장소, 연락이 끊겼을 때의 약속을 정해 둔다.', en: 'Agree on a family meeting point and a plan for when phones fail.' },
+    { ko: '우리 지역 대피소와 재난 문자 수신 방법을 확인한다.', en: 'Look up your local shelter and how emergency alerts reach you.' }
+  ],
+  portalLabel: { ko: '국민재난안전포털 safekorea.go.kr', en: 'safekorea.go.kr (KR disaster portal)' },
+  portalUrl: 'https://www.safekorea.go.kr/',
+
+  /* modal */
+  modalTitle: { ko: '출처 · 안내', en: 'Sources & info' },
+  modalRules: { ko: '이 시뮬레이션의 규칙', en: 'How the model works' },
+  rules: [
+    { ko: '8개 노드는 0~100의 가동률을 가진다. 70 이상 정상, 40 이상 주의, 15 이상 위기, 15 미만이면 오프라인(붕괴)이다.', en: 'Eight nodes each hold an operating level from 0 to 100. 70+ stable, 40+ caution, 15+ crisis, below 15 offline (collapsed).' },
+    { ko: '1턴은 6시간, 전체 12턴이다. Phase I(0–24h) → Phase II(24–48h) → Phase III(48–72h)로 시나리오 압력이 ×1.0 → ×1.28 → ×1.62로 커진다.', en: 'One turn is six hours; twelve turns in all. Scenario pressure grows ×1.0 → ×1.28 → ×1.62 across Phase I (0–24h), II (24–48h) and III (48–72h).' },
+    { ko: '매 턴 2 AP. 개입 카드는 즉시 효과를 내고, 개혁 카드는 연쇄 계수를 영구히 낮춘다.', en: '2 AP per turn. Intervention cards act at once; reform cards lower the cascade factor permanently.' },
+    { ko: '연쇄: 노드가 65 아래로 떨어지면 의존 화살표를 따라 연결 노드에 압력이 번진다. 압력 = 가중치 × 26 × (65 − 가동률)/65 × 연쇄 계수.', en: 'Cascade: below 65, a node presses on every node it feeds. Pressure = weight × 26 × (65 − level)/65 × cascade factor.' },
+    { ko: '학습 vs 외면: 경고된 노드를 지켜내면 완충 +1(다음 턴 그 노드의 연쇄 압력 ×0.72), 방치하면 연쇄 계수가 +0.12씩 커진다. 완충은 연쇄 계수도 −0.04씩 낮춘다.', en: 'Learn or ignore: defend a warned node and you gain Buffer +1 (its cascade pressure next turn ×0.72); leave it to fail and the cascade factor grows by +0.12. Each buffer also trims the cascade factor by 0.04.' },
+    { ko: '종료: 72시간을 채우거나, 오프라인 노드가 4개 이상 또는 핵심 5개(전력·상수도·식량·의료·신뢰) 중 3개 이상이면 연쇄 붕괴로 끝난다.', en: 'Ending: complete 72 hours — or end in cascade collapse when four nodes are offline, or three of the five core nodes (power, water, food, medical, trust).' },
+    { ko: '등급: S는 72시간 + 8개 생존 + 6개 이상 안정권, A는 7개 이상 생존, B는 5개 이상 생존 + 4개 이상 주의권, C는 그 미만 생존 또는 54시간 이후 붕괴, D는 54시간 전 붕괴.', en: 'Grades: S = 72h with all 8 online and 6+ stable; A = 7+ online; B = 5+ online with 4+ at caution or better; C = fewer, or collapse after 54h; D = collapse before 54h.' }
+  ],
+  modalSourcesTitle: { ko: '수치와 서사의 근거', en: 'Where the numbers and scenes come from' },
+  modalSourceNote: { ko: '각 출처가 이 시뮬레이션의 어디에 쓰였는지 함께 적었습니다. 원문은 새 탭에서 열립니다.', en: 'Each source notes where it is used here. Links open in a new tab.' },
+  modalTail: {
+    ko: '특정 날짜·인물·국가를 예측하거나 지목하지 않으며, 종교적 예언이나 공포 조장을 다루지 않습니다. 파국의 단계 구조(1/4 → 1/3 → 전부)는 묵시문학의 점층 구조를 형식만 빌린 것이고, 모든 수치는 게임 밸런스를 위한 가정치입니다.',
+    en: 'No dates, people or countries are predicted or named; there is no religious prophecy and no fear-mongering. The staged escalation (1/4 → 1/3 → all) only borrows the literary shape of apocalyptic writing, and every number is a balance assumption for the game.'
+  },
+  close: { ko: '닫기', en: 'Close' }
+};
+
+</script>
+<script>
+/* ==========================================================================
+   CASCADE: 72H — simulation engine (pure logic, no DOM)
+   ========================================================================== */
+
+const TH = { stable: 70, caution: 40, crisis: 15 };  // ≥70 stable · ≥40 caution · ≥15 crisis · <15 offline
+const WARN_AT = 30;          // projected value below this = collapse warning
+const PHASE_MUL = [1.0, 1.28, 1.62];
+const K_CASCADE = 26;
+const BRACE_MULT = 0.72;
+const NEGLECT_STEP = 0.12;
+const BUFFER_STEP = 0.04;
+
+function clamp(x, lo, hi) { return Math.max(lo, Math.min(hi, x)); }
+function round1(x) { return Math.round(x * 10) / 10; }
+function fmt1(x) { return (Math.round(x * 10) / 10).toFixed(1).replace(/\.0$/, ''); }
+
+/* deterministic PRNG (mulberry32) */
+function mulberry32(a) {
+  a = a >>> 0;
+  return function () {
+    a = (a + 0x6D2B79F5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), 1 | t);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function hashStr(s) {
+  let h = 2166136261 >>> 0;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return h >>> 0;
+}
+
+/* ---------- dates & seeds ---------- */
+function isoDate(d) {
+  const y = d.getFullYear(), m = String(d.getMonth() + 1).padStart(2, '0'), dd = String(d.getDate()).padStart(2, '0');
+  return y + '-' + m + '-' + dd;
+}
+function todayDateStr() {
+  try {
+    const q = new URLSearchParams(location.search).get('date');
+    if (q && /^\d{4}-\d{2}-\d{2}$/.test(q)) return q;
+  } catch (e) { /* ignore */ }
+  return isoDate(new Date());
+}
+function seedLabelFor(n) {
+  return ((n >>> 0) & 0xFFFF).toString(16).toUpperCase().padStart(4, '0');
+}
+function randomSeed() {
+  return ((Date.now() & 0x7FFFFFFF) ^ Math.floor(Math.random() * 0x7FFFFFFF)) >>> 0;
+}
+
+/* ---------- scenarios ---------- */
+const SCEN_INDEX = {};
+SCENARIOS.forEach(function (s) { if (!s.daily) SCEN_INDEX[s.id] = s; });
+
+function mergeSpike(spikes, t, d) {
+  let found = null;
+  for (const s of spikes) if (s.t === t) { found = s; break; }
+  if (!found) { found = { t: t, d: {} }; spikes.push(found); }
+  for (const k in d) found.d[k] = (found.d[k] || 0) + d[k];
+}
+
+/* Today's Disaster: date-derived deterministic blend of two archetypes */
+function buildDailyScenario(dateStr) {
+  const digits = String(dateStr).replace(/[^0-9]/g, '');
+  const seedInt = (parseInt(digits, 10) || 20261225) >>> 0;
+  const rnd = mulberry32(seedInt ^ 0x9E3779B9);
+  const arch = SCENARIOS.filter(function (s) { return !s.daily; });
+  const i = Math.floor(rnd() * arch.length);
+  let j = Math.floor(rnd() * (arch.length - 1));
+  if (j >= i) j += 1;
+  const a = arch[i], b = arch[j];
+  const start = {}, base = {};
+  NODE_IDS.forEach(function (v) {
+    start[v] = Math.round((a.start[v] || 0) * 0.72 + (b.start[v] || 0) * 0.5);
+    base[v] = round1((a.base[v] || 0) * 0.62 + (b.base[v] || 0) * 0.5);
+  });
+  const sa = a.spikes[Math.floor(rnd() * a.spikes.length)];
+  const sb = b.spikes[Math.floor(rnd() * b.spikes.length)];
+  const spikes = [];
+  mergeSpike(spikes, sa.t, sa.d);
+  let tb = sb.t;
+  if (tb === sa.t) tb = (tb % 12) + 1;
+  mergeSpike(spikes, tb, sb.d);
+  const extraT = 3 + Math.floor(rnd() * 8);
+  const extraNode = NODE_IDS[Math.floor(rnd() * NODE_IDS.length)];
+  mergeSpike(spikes, extraT, (function () { const o = {}; o[extraNode] = 8 + Math.floor(rnd() * 6); return o; })());
+  spikes.sort(function (x, y) { return x.t - y.t; });
+
+  const flashes = [];
+  for (let t = 0; t < 12; t++) flashes.push(t % 2 === 0 ? a.flashes[t] : b.flashes[t]);
+
+  let firstNode = NODE_IDS[0], low = 0;
+  NODE_IDS.forEach(function (v) { if (start[v] < low) { low = start[v]; firstNode = v; } });
+
+  const baseObj = SCENARIOS.filter(function (s) { return s.daily; })[0];
+  return {
+    id: 'daily', daily: true, code: '06 / DAILY SEED', icon: 'daily', accent: baseObj.accent,
+    name: baseObj.name,
+    sub: { ko: 'SEED ' + dateStr + ' · ' + a.name.ko + ' × ' + b.name.ko, en: 'SEED ' + dateStr + ' · ' + a.name.en + ' × ' + b.name.en },
+    hook: baseObj.hook, desc: baseObj.desc,
+    first: { ko: NODE_META[firstNode].ko, en: NODE_META[firstNode].en },
+    evidence: baseObj.evidence,
+    dateStr: dateStr, combo: [a.id, b.id], comboName: { ko: a.name.ko + ' × ' + b.name.ko, en: a.name.en + ' × ' + b.name.en },
+    start: start, base: base, spikes: spikes, flashes: flashes
+  };
+}
+function getScenario(id, dateStr) {
+  if (id === 'daily') return buildDailyScenario(dateStr || todayDateStr());
+  return SCEN_INDEX[id] || SCENARIOS[0];
+}
+
+function phaseOf(turn) { return turn <= 4 ? 0 : turn <= 8 ? 1 : 2; }
+function phaseRange(p) { return p === 0 ? [1, 4] : p === 1 ? [5, 8] : [9, 12]; }
+
+function spikeAt(scn, turn, v) {
+  let s = 0;
+  for (const sp of scn.spikes) if (sp.t === turn && sp.d[v]) s += sp.d[v];
+  return s;
+}
+
+/* ---------- cascade factor ---------- */
+function cascadeFactor(state) {
+  return clamp(1 + NEGLECT_STEP * state.neglect - BUFFER_STEP * state.buffer - state.reform, 0.55, 1.9);
+}
+function reformBonus(state) { return state.reform; }
+
+/* ---------- one 6-hour simulation step (pure) ---------- */
+function simTurn(scn, state, cardFx) {
+  const turn = state.turn + 1;
+  const ph = phaseOf(turn), pm = PHASE_MUL[ph];
+  const cf = cascadeFactor(state);
+  const working = {};
+  NODE_IDS.forEach(function (v) {
+    working[v] = clamp(state.val[v] + ((cardFx && cardFx[v]) || 0), 0, 100);
+  });
+  const out = { turn: turn, phase: ph, cascadeMul: cf, working: working, base: {}, casc: {}, braceMult: {}, total: {}, final: {}, depth: {} };
+  NODE_IDS.forEach(function (v) {
+    out.base[v] = round1(scn.base[v] * pm + spikeAt(scn, turn, v));
+    out.casc[v] = {};
+  });
+  for (const e of EDGES) {
+    const u = e[0], v = e[1], w = e[2];
+    const g = clamp((65 - working[u]) / 65, 0, 1);
+    if (g <= 0) continue;
+    const amt = w * K_CASCADE * g * cf;
+    if (amt < 0.05) continue;
+    out.casc[v][u] = (out.casc[v][u] || 0) + amt;
+  }
+  NODE_IDS.forEach(function (v) {
+    let c = 0;
+    for (const u in out.casc[v]) c += out.casc[v][u];
+    const bm = state.braced[v] ? BRACE_MULT : 1;
+    out.braceMult[v] = bm;
+    const total = out.base[v] + c * bm;
+    out.total[v] = Math.round(total * 10) / 10;
+    out.final[v] = clamp(Math.round(working[v] - total), 0, 100);
+  });
+  /* animation depth: waves of propagation from stressed sources */
+  NODE_IDS.forEach(function (v) { out.depth[v] = working[v] < 65 ? 0 : -1; });
+  for (let it = 0; it < 8; it++) {
+    for (const e of EDGES) {
+      const u = e[0], v = e[1];
+      if (out.depth[u] >= 0 && out.casc[v][u] > 0.05) {
+        if (out.depth[v] < out.depth[u] + 1) out.depth[v] = out.depth[u] + 1;
+      }
+    }
+  }
+  return out;
+}
+
+/* ---------- warnings & forecast (no cards assumed) ---------- */
+function computeWarnings(scn, state) {
+  const proj = simTurn(scn, state, null);
+  const list = [];
+  NODE_IDS.forEach(function (v) {
+    if (state.val[v] < TH.crisis) return;         // already offline
+    if (proj.final[v] < WARN_AT) {
+      list.push({ node: v, now: state.val[v], proj: proj.final[v], drop: Math.round((state.val[v] - proj.final[v]) * 10) / 10 });
+    }
+  });
+  list.sort(function (a, b) { return a.proj - b.proj; });
+  return list;
+}
+
+/* forecast detail for the inspector (no cards) */
+function forecastNode(scn, state, v) {
+  const r = simTurn(scn, state, null);
+  const casc = [];
+  let cascSum = 0;
+  for (const u in r.casc[v]) {
+    const amt = r.casc[v][u] * r.braceMult[v];
+    cascSum += amt;
+    casc.push({ from: u, w: edgeWeight(u, v), amt: Math.round(amt * 10) / 10 });
+  }
+  casc.sort(function (a, b) { return b.amt - a.amt; });
+  return {
+    now: state.val[v], proj: r.final[v], base: r.base[v], casc: casc, cascSum: Math.round(cascSum * 10) / 10,
+    braceMult: r.braceMult[v], cascadeMul: r.cascadeMul, total: r.total[v]
+  };
+}
+function edgeWeight(u, v) {
+  for (const e of EDGES) if (e[0] === u && e[1] === v) return e[2];
+  return 0;
+}
+function edgesOut(v) { return EDGES.filter(function (e) { return e[0] === v; }).map(function (e) { return { to: e[1], w: e[2] }; }).sort(function (a, b) { return b.w - a.w; }); }
+function edgesIn(v) { return EDGES.filter(function (e) { return e[1] === v; }).map(function (e) { return { from: e[0], w: e[2] }; }).sort(function (a, b) { return b.w - a.w; }); }
+
+/* ---------- card offer ---------- */
+function drawOffer(state) {
+  const rng = state.rng;
+  const scnCards = CARDS.filter(function (c) { return c.scn === state.scnId; });
+  const genCards = CARDS.filter(function (c) { return !c.scn; });
+  const recent = new Set(state.recent);
+  let pool = scnCards.concat(genCards).filter(function (c) { return !recent.has(c.id); });
+  if (pool.length < 3) pool = scnCards.concat(genCards);
+  const warns = (state.warnings || []).map(function (w) { return w.node; });
+  function helps(c) { let s = 0; for (const n of warns) s += Math.max(0, c.fx[n] || 0); return s; }
+  function shuffle(arr) {
+    for (let i = arr.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); const t = arr[i]; arr[i] = arr[j]; arr[j] = t; }
+    return arr;
+  }
+  const picks = [];
+  function take(c) { if (c && picks.indexOf(c) < 0 && picks.length < 3) picks.push(c); }
+  /* 1) an answer to the current warning, if one exists */
+  const helpers = pool.filter(function (c) { return helps(c) > 0; }).sort(function (a, b) { return helps(b) - helps(a) || (a.id < b.id ? -1 : 1); });
+  if (helpers.length) { const top = helpers.slice(0, Math.min(3, helpers.length)); take(top[Math.floor(rng() * top.length)]); }
+  /* 2) one scenario-specific card */
+  const spec = shuffle(pool.filter(function (c) { return c.scn && picks.indexOf(c) < 0; }));
+  take(spec[0]);
+  /* 3) fill with 1-AP cards so there is always a two-card combination available */
+  const cheap = shuffle(pool.filter(function (c) { return c.cost === 1 && picks.indexOf(c) < 0; }));
+  for (const c of cheap) { if (picks.length >= 3) break; take(c); }
+  /* make sure at least two picks are 1-AP when possible */
+  if (picks.filter(function (c) { return c.cost === 1; }).length < 2) {
+    for (const c of cheap) { if (picks.filter(function (x) { return x.cost === 1; }).length >= 2) break; if (picks.indexOf(c) < 0) { if (picks.length >= 3) picks.pop(); picks.push(c); } }
+  }
+  for (const c of shuffle(pool.slice())) { if (picks.length >= 3) break; take(c); }
+  const offer = shuffle(picks.slice(0, 3));
+  state.recent = offer.map(function (c) { return c.id; }).concat(state.recent).slice(0, 6);
+  return offer;
+}
+
+/* ---------- new game ---------- */
+function createGame(scn, seedNum, seedLabel) {
+  const seed = (seedNum === undefined || seedNum === null) ? randomSeed() : (seedNum >>> 0);
+  const label = seedLabel || (scn.id === 'daily' ? (scn.dateStr || todayDateStr()).replace(/-/g, '') : seedLabelFor(seed));
+  const state = {
+    scn: scn, scnId: scn.id, seedNum: seed, seedLabel: label,
+    rng: mulberry32((seed ^ hashStr(scn.id)) >>> 0),
+    turn: 0, val: {}, neglect: 0, buffer: 0, reform: 0, braced: {},
+    warnings: [], offer: [], recent: [], played: [], playedCards: [], history: [],
+    everOffline: [], firstCollapse: null, totals: { answered: 0, neglected: 0 },
+    ending: null, hours: null, grade: null, result: null, log: []
+  };
+  NODE_IDS.forEach(function (v) { state.val[v] = clamp(100 + (scn.start[v] || 0), 0, 100); });
+  state.history.push({ turn: 0, vals: Object.assign({}, state.val) });
+
+  /* prologue log */
+  const hit = NODE_IDS.filter(function (v) { return (scn.start[v] || 0) < 0; }).sort(function (a, b) { return scn.start[a] - scn.start[b]; });
+  const koParts = hit.map(function (v) { return NODE_META[v].ko + ' ' + scn.start[v]; }).join(' · ');
+  const enParts = hit.map(function (v) { return NODE_META[v].en + ' ' + scn.start[v]; }).join(' · ');
+  state.log.push({ t: 0, kind: 'start', ko: 'T+00h · ' + scn.name.ko + ' 도착 — ' + koParts, en: 'T+00h · ' + scn.name.en + ' hits — ' + enParts });
+
+  state.warnings = computeWarnings(scn, state);
+  state.offer = drawOffer(state);
+  return state;
+}
+
+/* ---------- collapse cause ---------- */
+function causeOf(res, v) {
+  let casc = 0, top = null, topAmt = 0;
+  for (const u in res.casc[v]) {
+    const amt = res.casc[v][u] * res.braceMult[v];
+    casc += amt;
+    if (amt > topAmt) { topAmt = amt; top = u; }
+  }
+  if (top && casc > res.base[v]) return { type: 'cascade', from: top, amt: round1(topAmt) };
+  return { type: 'direct', amt: round1(res.base[v]) };
+}
+
+/* ---------- grades & result ---------- */
+function gradeOf(state) {
+  const val = state.val;
+  const alive = NODE_IDS.filter(function (v) { return val[v] >= TH.crisis; }).length;
+  const steady = NODE_IDS.filter(function (v) { return val[v] >= TH.caution; }).length;
+  if (state.ending === 'survived') {
+    if (alive === 8 && steady >= 6) return 'S';
+    if (alive >= 7) return 'A';
+    if (alive >= 5 && steady >= 4) return 'B';
+    return 'C';
+  }
+  return state.hours >= 54 ? 'C' : 'D';
+}
+
+function buildResult(state) {
+  const val = state.val;
+  const alive = NODE_IDS.filter(function (v) { return val[v] >= TH.crisis; });
+  const steady = NODE_IDS.filter(function (v) { return val[v] >= TH.caution; });
+  let weakest = NODE_IDS[0];
+  NODE_IDS.forEach(function (v) { if (val[v] < val[weakest]) weakest = v; });
+  return {
+    ending: state.ending, hours: state.hours, grade: state.grade,
+    alive: alive.slice(), steady: steady.slice(),
+    offline: NODE_IDS.filter(function (v) { return state.everOffline.indexOf(v) >= 0; }),
+    final: Object.assign({}, val),
+    firstCollapse: state.firstCollapse, weakest: weakest,
+    history: state.history.map(function (h) { return { turn: h.turn, vals: Object.assign({}, h.vals) }; }),
+    answered: state.totals.answered, neglected: state.totals.neglected,
+    cardsPlayed: state.playedCards.slice(),
+    cascadeEnd: Math.round(cascadeFactor(state) * 100) / 100,
+    reform: Math.round(state.reform * 100) / 100, buffer: state.buffer,
+    scnId: state.scnId, seedLabel: state.seedLabel,
+    seedNum: state.seedNum
+  };
+}
+
+/* ---------- apply one turn (mutates state) ---------- */
+function applyTurn(state, chosenIds) {
+  const scn = state.scn;
+  if (state.ending) return null;
+  const turn = state.turn + 1;
+  if (turn > 12) return null;
+  const chosen = [];
+  for (const id of (chosenIds || [])) {
+    const c = state.offer.filter(function (o) { return o.id === id; })[0];
+    if (c) chosen.push(c);
+  }
+  /* AP guard */
+  const costSum = chosen.reduce(function (a, c) { return a + c.cost; }, 0);
+  if (costSum > 2) return null;
+
+  const fx = {};
+  let reformAdd = 0;
+  chosen.forEach(function (c) {
+    for (const k in c.fx) fx[k] = (fx[k] || 0) + c.fx[k];
+    if (c.reform) reformAdd += c.reform;
+  });
+  const reformBefore = state.reform;
+  state.reform = Math.min(0.40, state.reform + reformAdd);
+
+  const res = simTurn(scn, state, fx);
+  res.fx = fx; res.chosen = chosen; res.cost = costSum;
+
+  /* --- learning vs neglect --- */
+  const warns = state.warnings || [];
+  res.answered = []; res.neglected = [];
+  warns.forEach(function (w) { if (res.final[w.node] >= WARN_AT) res.answered.push(w.node); else res.neglected.push(w.node); });
+  res.bonus = warns.length > 0 && res.neglected.length === 0;
+  res.neglectAdd = res.neglected.length;
+  res.bufferAdd = res.answered.length + (res.bonus ? 1 : 0);
+
+  state.neglect = Math.min(6, state.neglect + res.neglectAdd);
+  state.buffer = Math.min(8, state.buffer + res.bufferAdd);
+  state.totals.answered += res.answered.length;
+  state.totals.neglected += res.neglected.length;
+  const newBraced = {};
+  res.answered.forEach(function (n) { newBraced[n] = true; });
+  state.braced = newBraced;
+
+  /* --- collapse detection --- */
+  const offlineNow = NODE_IDS.filter(function (v) { return res.final[v] < TH.crisis; });
+  const newly = offlineNow.filter(function (v) { return state.everOffline.indexOf(v) < 0; });
+  res.newlyOffline = newly;
+  res.offlineNow = offlineNow;
+  if (newly.length && !state.firstCollapse) {
+    const n = newly.slice().sort(function (a, b) { return res.final[a] - res.final[b]; })[0];
+    state.firstCollapse = { node: n, turn: turn, hour: turn * 6, cause: causeOf(res, n), value: res.final[n] };
+  }
+  newly.forEach(function (v) { if (state.everOffline.indexOf(v) < 0) state.everOffline.push(v); });
+
+  /* --- commit values --- */
+  state.val = Object.assign({}, res.final);
+  state.turn = turn;
+  state.history.push({ turn: turn, vals: Object.assign({}, res.final) });
+  chosen.forEach(function (c) { state.played.push(c.id); state.playedCards.push(c.id); });
+
+  /* --- log --- */
+  const H = 'T+' + String(turn * 6).padStart(2, '0') + 'h';
+  chosen.forEach(function (c) {
+    const koFx = fxParts(c.fx, 'ko'); const enFx = fxParts(c.fx, 'en');
+    let ko = H + ' · 개입 — ' + c.title.ko + (koFx ? ' (' + koFx + ')' : '');
+    let en = H + ' · Action — ' + c.title.en + (enFx ? ' (' + enFx + ')' : '');
+    if (c.reform) { ko += ' · 연쇄 계수 −' + c.reform.toFixed(2); en += ' · cascade factor −' + c.reform.toFixed(2); }
+    state.log.push({ t: turn, kind: 'card', ko: ko, en: en });
+  });
+  const shockKo = [], shockEn = [];
+  NODE_IDS.forEach(function (v) { if (res.base[v] >= 0.5) { shockKo.push(NODE_META[v].ko + ' −' + fmt1(res.base[v])); shockEn.push(NODE_META[v].en + ' −' + fmt1(res.base[v])); } });
+  if (shockKo.length) state.log.push({ t: turn, kind: 'shock', ko: H + ' · 시나리오 압력 — ' + shockKo.join(', '), en: H + ' · Scenario pressure — ' + shockEn.join(', ') });
+
+  const cListKo = [], cListEn = [];
+  const pairs = [];
+  for (const e of EDGES) {
+    const u = e[0], v = e[1];
+    const amt = (res.casc[v][u] || 0) * res.braceMult[v];
+    if (amt >= 0.8) pairs.push({ u: u, v: v, amt: amt });
+  }
+  pairs.sort(function (a, b) { return b.amt - a.amt; });
+  pairs.slice(0, 6).forEach(function (p) {
+    cListKo.push(NODE_META[p.u].ko + '→' + NODE_META[p.v].ko + ' −' + fmt1(p.amt));
+    cListEn.push(NODE_META[p.u].en + '→' + NODE_META[p.v].en + ' −' + fmt1(p.amt));
+  });
+  if (pairs.length) {
+    const moreKo = pairs.length > 6 ? ' 외 ' + (pairs.length - 6) + '건' : '';
+    const moreEn = pairs.length > 6 ? ' +' + (pairs.length - 6) + ' more' : '';
+    state.log.push({ t: turn, kind: 'cascade', ko: H + ' · 연쇄 — ' + cListKo.join(', ') + moreKo, en: H + ' · Cascade — ' + cListEn.join(', ') + moreEn });
+  }
+  if (warns.length) {
+    const aKo = [], aEn = [];
+    warns.forEach(function (w) {
+      if (res.answered.indexOf(w.node) >= 0) { aKo.push(NODE_META[w.node].ko + ' ' + w.proj + '→' + res.final[w.node]); aEn.push(NODE_META[w.node].en + ' ' + w.proj + '→' + res.final[w.node]); }
+    });
+    const nKo = [], nEn = [];
+    warns.forEach(function (w) {
+      if (res.neglected.indexOf(w.node) >= 0) { nKo.push(NODE_META[w.node].ko + ' ' + w.proj + '→' + res.final[w.node]); nEn.push(NODE_META[w.node].en + ' ' + w.proj + '→' + res.final[w.node]); }
+    });
+    if (aKo.length) state.log.push({ t: turn, kind: 'brace', ko: H + ' · 선제 대응 — ' + aKo.join(', ') + ' → 완충 +' + res.bufferAdd, en: H + ' · Warning answered — ' + aEn.join(', ') + ' → buffer +' + res.bufferAdd });
+    if (nKo.length) state.log.push({ t: turn, kind: 'neglect', ko: H + ' · 경고 방치 — ' + nKo.join(', ') + ' → 연쇄 계수 +' + fmt1(NEGLECT_STEP * nKo.length), en: H + ' · Warning ignored — ' + nEn.join(', ') + ' → cascade factor +' + fmt1(NEGLECT_STEP * nKo.length) });
+  }
+  res.logFrom = state.log.length; // (kept for callers)
+  newly.forEach(function (v) {
+    const fc = state.firstCollapse && state.firstCollapse.turn === turn && state.firstCollapse.node === v ? state.firstCollapse : null;
+    const cause = causeOf(res, v);
+    const scnKo = scn.daily && scn.comboName ? scn.comboName.ko : scn.name.ko;
+    const scnEn = scn.daily && scn.comboName ? scn.comboName.en : scn.name.en;
+    const ck = cause.type === 'cascade' ? NODE_META[cause.from].ko + ' 붕괴의 연쇄' : scnKo + ' 직접 타격';
+    const ce = cause.type === 'cascade' ? 'cascade from ' + NODE_META[cause.from].en : 'direct hit — ' + scnEn;
+    state.log.push({ t: turn, kind: 'collapse', ko: H + ' · 붕괴 — ' + NODE_META[v].ko + ' ' + res.final[v] + '% (' + ck + ')', en: H + ' · Collapse — ' + NODE_META[v].en + ' ' + res.final[v] + '% (' + ce + ')' });
+  });
+
+  /* --- ending --- */
+  const coreOffline = offlineNow.filter(function (v) { return CORE_NODES.indexOf(v) >= 0; }).length;
+  const collapse = offlineNow.length >= 4 || coreOffline >= 3;
+  let ending = null;
+  if (collapse) ending = 'collapse';
+  else if (turn >= 12) ending = 'survived';
+  res.ending = ending;
+  if (ending) {
+    state.ending = ending;
+    state.hours = ending === 'survived' ? 72 : turn * 6;
+    state.grade = gradeOf(state);
+    state.result = buildResult(state);
+    state.warnings = [];
+    state.offer = [];
+  } else {
+    state.warnings = computeWarnings(scn, state);
+    state.offer = drawOffer(state);
+  }
+  return res;
+}
+
+function fxParts(fx, lang) {
+  const arr = [];
+  for (const k in fx) {
+    if (!fx[k]) continue;
+    arr.push((fx[k] > 0 ? '+' : '−') + Math.abs(fx[k]) + ' ' + NODE_META[k][lang]);
+  }
+  return arr.join(', ');
+}
+
+/* ---------- bot helpers (QA / balance) ---------- */
+function botChoose(scn, state, mode) {
+  const offer = state.offer || [];
+  if (!offer.length || mode === 'skip') return [];
+  const warns = state.warnings || [];
+  const proj = simTurn(scn, state, null).final;
+  function scoreCard(c) {
+    const s = { power: 1.15, water: 1.05, comms: 1.0, food: 1.1, medical: 1.1, transit: 0.85, finance: 0.95, trust: 1.05 };
+    let v = 0;
+    for (const k in c.fx) {
+      const d = c.fx[k];
+      const cur = state.val[k];
+      const need = cur < 45 ? 1.6 : cur < 70 ? 1.15 : 0.55;
+      v += (d > 0 ? 1 : (cur < 60 ? 0.5 : 0.9)) * d * (s[k] || 1) * (d > 0 ? need : 1);
+    }
+    for (const w of warns) v += Math.max(0, c.fx[w.node] || 0) * 1.2;
+    if (c.reform) v += c.reform * 180;
+    return v;
+  }
+  const all = [];
+  for (const c of offer) all.push([c]);
+  if (offer.length >= 2) for (let i = 0; i < offer.length; i++) for (let j = i + 1; j < offer.length; j++) if (offer[i].cost + offer[j].cost <= 2) all.push([offer[i], offer[j]]);
+  if (mode === 'random') { const p = all[Math.floor(state.rng() * all.length)]; return p.map(function (c) { return c.id; }); }
+  let best = [], bv = 0; // skipping = 0 baseline
+  for (const combo of all) {
+    let v = 0;
+    for (const c of combo) v += scoreCard(c);
+    /* simulate to avoid overshooting above 100 */
+    const fx = {};
+    combo.forEach(function (c) { for (const k in c.fx) fx[k] = (fx[k] || 0) + c.fx[k]; });
+    let waste = 0;
+    for (const k in fx) if (fx[k] > 0) waste += Math.max(0, state.val[k] + fx[k] - 100) * 0.9;
+    v -= waste;
+    if (v > bv) { bv = v; best = combo; }
+  }
+  return best.map(function (c) { return c.id; });
+}
+
+var CASCADE_ENGINE = {
+  TH: TH, WARN_AT: WARN_AT, PHASE_MUL: PHASE_MUL, K_CASCADE: K_CASCADE, BRACE_MULT: BRACE_MULT,
+  NODE_IDS: NODE_IDS, CORE_NODES: CORE_NODES, EDGES: EDGES,
+  phaseOf: phaseOf, phaseRange: phaseRange, cascadeFactor: cascadeFactor,
+  simTurn: simTurn, computeWarnings: computeWarnings, forecastNode: forecastNode,
+  edgesIn: edgesIn, edgesOut: edgesOut, edgeWeight: edgeWeight,
+  getScenario: getScenario, buildDailyScenario: buildDailyScenario, todayDateStr: todayDateStr,
+  createGame: createGame, applyTurn: applyTurn, drawOffer: drawOffer, gradeOf: gradeOf, buildResult: buildResult,
+  causeOf: causeOf, botChoose: botChoose, mulberry32: mulberry32, hashStr: hashStr, randomSeed: randomSeed, seedLabelFor: seedLabelFor
+};
+if (typeof window !== 'undefined') window.CASCADE_ENGINE = CASCADE_ENGINE;
+
+</script>
+<script>
+/* ==========================================================================
+   CASCADE: 72H — app layer (DOM, interaction, animation, share card)
+   ========================================================================== */
+(function () {
+  'use strict';
+  var E = window.CASCADE_ENGINE;
+  /* NODE_IDS, TH, UI, NODE_META, SCENARIOS, GRADES, SOURCES are global lexical bindings from data.js / engine.js */
+
+  function $(s, r) { return (r || document).querySelector(s); }
+  function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
+
+  var App = {
+    lang: 'ko', screen: 'title', state: null, selected: [], inspect: null,
+    animating: false, modal: false, layout: null, dateStr: null, lastSeed: null, lastRun: null
+  };
+
+  function L(o) { if (o == null) return ''; return (o[App.lang] != null ? o[App.lang] : o.ko); }
+  function nm(v) { return NODE_META[v][App.lang]; }
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
+
+  /* ---------- icons ---------- */
+  var ICONS = {
+    power: '<path d="M13.2 2.4 5.6 13.3h5L10 21.6l7.9-11.1h-5.1z"/>',
+    water: '<path d="M12 2.9s-6.7 7.7-6.7 12.1a6.7 6.7 0 0 0 13.4 0C18.7 10.6 12 2.9 12 2.9z"/>',
+    comms: '<circle cx="12" cy="17.1" r="1.75" fill="currentColor" stroke="none"/><path d="M7.4 13.3a6.6 6.6 0 0 1 9.2 0"/><path d="M4.5 10.3a10.8 10.8 0 0 1 15 0"/>',
+    food: '<path d="M12 21.6V8.6"/><path d="M12 9.2c0-3.1 2.1-5.3 4.3-5.3 0 3.1-1.2 5.3-4.3 5.3z"/><path d="M12 9.2c0-3.1-2.1-5.3-4.3-5.3 0 3.1 1.2 5.3 4.3 5.3z"/><path d="M12 14.6c0-3.1 2.1-5.3 4.3-5.3 0 3.1-1.2 5.3-4.3 5.3z"/><path d="M12 14.6c0-3.1-2.1-5.3-4.3-5.3 0 3.1 1.2 5.3 4.3 5.3z"/><path d="M12 20c0-3.1 2.1-5.3 4.3-5.3 0 3.1-1.2 5.3-4.3 5.3z"/><path d="M12 20c0-3.1-2.1-5.3-4.3-5.3 0 3.1 1.2 5.3 4.3 5.3z"/>',
+    medical: '<path d="M9.2 3.4h5.6v5.1h5.2v6.9h-5.2v5.2H9.2v-5.2H4V8.5h5.2z"/>',
+    transit: '<rect x="5" y="3.4" width="14" height="14" rx="3"/><path d="M5 10.4h14"/><path d="M8 20.8v-3.4M16 20.8v-3.4"/><circle cx="8.7" cy="14.6" r="1" fill="currentColor" stroke="none"/><circle cx="15.3" cy="14.6" r="1" fill="currentColor" stroke="none"/>',
+    finance: '<path d="M3 9.6 12 3.9l9 5.7z"/><path d="M5.3 9.6v8.5M9.7 9.6v8.5M14.3 9.6v8.5M18.7 9.6v8.5"/><path d="M3 20.7h18"/>',
+    trust: '<circle cx="9" cy="8" r="3.1"/><path d="M3.3 20c0-3.4 2.6-5.7 5.7-5.7s5.8 2.3 5.8 5.7"/><circle cx="17.1" cy="9.3" r="2.5"/><path d="M15.8 14.9c2.9 0 5 2.1 5 5.1"/>',
+    solar: '<circle cx="12" cy="12" r="4"/><path d="M12 2.4v2.3M12 19.3v2.3M2.4 12h2.3M19.3 12h2.3M5.2 5.2l1.6 1.6M17.2 17.2l1.6 1.6M18.8 5.2l-1.6 1.6M6.8 17.2l-1.6 1.6"/>',
+    winter: '<path d="M12 2.4v19.2M3.7 7.2l16.6 9.6M20.3 7.2 3.7 16.8"/><path d="M9.7 3.6 12 5.9l2.3-2.3M9.7 20.4 12 18.1l2.3 2.3"/>',
+    outbreak: '<circle cx="12" cy="12" r="5.3"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><path d="M12 2.4v4.3M12 17.3v4.3M2.4 12h4.3M17.3 12h4.3M5.2 5.2l3 3M15.8 15.8l3 3M18.8 5.2l-3 3M8.2 15.8l-3 3"/>',
+    ai: '<rect x="7" y="7" width="10" height="10" rx="2"/><path d="M10 2.6V7M14 2.6V7M10 17v4.4M14 17v4.4M2.6 10H7M2.6 14H7M17 10h4.4M17 14h4.4"/><circle cx="12" cy="12" r="1.3" fill="currentColor" stroke="none"/>',
+    amoc: '<path d="M2.4 8.2c2.4-2.5 4.8-2.5 7.2 0s4.8 2.5 7.2 0 3.3-2.2 4.8-1"/><path d="M2.4 13.2c2.4-2.5 4.8-2.5 7.2 0s4.8 2.5 7.2 0 3.3-2.2 4.8-1"/><path d="M2.4 18.2c2.4-2.5 4.8-2.5 7.2 0s4.8 2.5 7.2 0 3.3-2.2 4.8-1"/>',
+    daily: '<rect x="3.6" y="3.6" width="16.8" height="16.8" rx="3.6"/><circle cx="8.3" cy="8.3" r="1.25" fill="currentColor" stroke="none"/><circle cx="15.7" cy="8.3" r="1.25" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.25" fill="currentColor" stroke="none"/><circle cx="8.3" cy="15.7" r="1.25" fill="currentColor" stroke="none"/><circle cx="15.7" cy="15.7" r="1.25" fill="currentColor" stroke="none"/>',
+    warn: '<path d="M12 3.6 22 20.4H2z"/><path d="M12 9.6v4.8M12 17.1v.3"/>'
+  };
+  function icon(name, cls) {
+    return '<svg class="ic ' + (cls || '') + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (ICONS[name] || '') + '</svg>';
+  }
+  var LOGO_SVG = '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="7.6" cy="7.6" r="3.1"/><circle cx="24.2" cy="10.6" r="2.7"/><circle cx="13.2" cy="24.6" r="2.9"/><path d="M10.5 8.2c4.8.7 9 1.3 11 2.1M21.8 13c-1.9 3.6-4.5 6.9-6.2 9.2M11 10.5c.6 4.4.9 9 1.8 11.5"/></svg>';
+
+  /* ---------- thresholds / tiers ---------- */
+  function tierOf(v) { return v >= TH.stable ? 'stable' : v >= TH.caution ? 'caution' : v >= TH.crisis ? 'crisis' : 'offline'; }
+  function tierLabel(v) {
+    var t = tierOf(v);
+    var m = { stable: [UI.legend[0], UI.legend[0]], caution: [UI.legend[1], UI.legend[1]], crisis: [UI.legend[2], UI.legend[2]], offline: [UI.legend[3], UI.legend[3]] };
+    return L(m[t][0]);
+  }
+  function tierColor(v) {
+    return v >= TH.stable ? '#45e0c8' : v >= TH.caution ? '#f5b942' : v >= TH.crisis ? '#ff6b4a' : '#a84661';
+  }
+
+  /* ---------- graph layout ---------- */
+  var LAYOUT_DESKTOP = {
+    name: 'desktop', w: 960, h: 432, r: 38, ring: 46, pctFont: 23, labelFont: 21, labelGap: 25, iconScale: 1, iconX: -12, iconY: -23.5, pctY: 14, center: [480, 214],
+    pos: { power: [480, 72], comms: [713, 114], finance: [810, 214], food: [713, 314], trust: [480, 356], medical: [247, 314], transit: [150, 214], water: [247, 114] }
+  };
+  var LAYOUT_MOBILE = {
+    name: 'mobile', w: 400, h: 452, r: 30, ring: 37, pctFont: 18, labelFont: 14, labelGap: 18, iconScale: 0.74, iconX: -8.9, iconY: -18, pctY: 11.5, center: [200, 226],
+    pos: { power: [200, 64], comms: [294, 112], finance: [338, 226], food: [294, 340], trust: [200, 388], medical: [106, 340], transit: [62, 226], water: [106, 112] }
+  };
+  function detectLayout() { return window.innerWidth < 760 ? 'mobile' : 'desktop'; }
+  function graphLayout() { return (App.layout || detectLayout()) === 'mobile' ? LAYOUT_MOBILE : LAYOUT_DESKTOP; }
+
+  function edgePath(a, b, center) {
+    var mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2;
+    var dx = b[0] - a[0], dy = b[1] - a[1];
+    var len = Math.sqrt(dx * dx + dy * dy) || 1;
+    var nx = -dy / len, ny = dx / len;
+    var dot = nx * (mx - center[0]) + ny * (my - center[1]);
+    var sign = dot >= 0 ? 1 : -1;
+    var bow = len * 0.11 * sign;
+    var cx = mx + nx * bow, cy = my + ny * bow;
+    return 'M' + a[0] + ' ' + a[1] + ' Q' + cx.toFixed(1) + ' ' + cy.toFixed(1) + ' ' + b[0] + ' ' + b[1];
+  }
+
+  function graphSvg(state, options) {
+    options = options || {};
+    var lay = options.layout || graphLayout();
+    var val = options.val || state.val;
+    var warnings = options.warnings || state.warnings || [];
+    var inspect = options.inspect || null;
+    var warned = {};
+    warnings.forEach(function (w) { warned[w.node] = true; });
+    var out = [];
+    out.push('<svg id="graph" class="graph" viewBox="0 0 ' + lay.w + ' ' + lay.h + '" preserveAspectRatio="xMidYMid meet" role="group" aria-label="' + (App.lang === 'ko' ? '도시 인프라 계통도' : 'City infrastructure network') + '">');
+    out.push('<defs><filter id="blurHalo" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="9"/></filter></defs>');
+    /* edges */
+    out.push('<g class="edges">');
+    E.EDGES.forEach(function (e) {
+      var u = e[0], v = e[1], w = e[2];
+      var d = edgePath(lay.pos[u], lay.pos[v], lay.center);
+      var t = tierOf(val[u]);
+      var sw = (1.0 + w * 3.4).toFixed(1);
+      var flow = t === 'stable' ? 9 : t === 'caution' ? 5.2 : t === 'crisis' ? 3.2 : 6;
+      out.push('<g class="edge e-' + t + '" data-from="' + u + '" data-to="' + v + '" style="--flow:' + flow + 's">' +
+        '<path class="edge-base" d="' + d + '" stroke-width="' + sw + '"/>' +
+        '<path class="edge-flow" d="' + d + '" stroke-width="' + sw + '"/></g>');
+    });
+    out.push('</g>');
+    /* nodes */
+    out.push('<g class="nodes">');
+    NODE_IDS.forEach(function (v) {
+      var p = lay.pos[v], value = val[v], t = tierOf(value);
+      var C = 2 * Math.PI * lay.ring;
+      var off = C * (1 - Math.max(0, Math.min(100, value)) / 100);
+      var cls = 'node n-' + t + (warned[v] ? ' warned' : '') + (inspect === v ? ' sel' : '') + (value < TH.crisis ? ' is-off' : '');
+      out.push('<g class="' + cls + '" data-node="' + v + '" transform="translate(' + p[0] + ',' + p[1] + ')" tabindex="0" role="button" aria-label="' + nm(v) + ' ' + value + '% ' + tierLabel(value) + '">' +
+        '<circle class="node-halo" r="' + (lay.r * 1.6).toFixed(0) + '"/>' +
+        '<circle class="node-ring-bg" r="' + lay.ring + '"/>' +
+        '<circle class="node-ring" r="' + lay.ring + '" stroke-dasharray="' + C.toFixed(1) + '" stroke-dashoffset="' + off.toFixed(1) + '" transform="rotate(-90)"/>' +
+        '<circle class="node-core" r="' + lay.r + '"/>' +
+        '<g class="node-ic" transform="translate(' + lay.iconX + ',' + lay.iconY + ') scale(' + lay.iconScale + ')">' + ICONS[v] + '</g>' +
+        '<text class="node-pct" y="' + lay.pctY + '" text-anchor="middle" style="font-size:' + lay.pctFont + 'px">' + Math.round(value) + '</text>' +
+        '<text class="node-label" y="' + (lay.r + lay.labelGap) + '" text-anchor="middle" style="font-size:' + lay.labelFont + 'px">' + nm(v) + '</text>' +
+        (warned[v] ? '<g class="node-warn" transform="translate(' + (lay.r * 0.74).toFixed(1) + ',' + (-lay.r * 0.74).toFixed(1) + ')"><circle r="' + (lay.name === 'mobile' ? 7.5 : 9) + '"/><text y="' + (lay.name === 'mobile' ? 3 : 3.6) + '" text-anchor="middle" style="font-size:' + (lay.name === 'mobile' ? 11 : 13) + 'px">!</text></g>' : '') +
+        '</g>');
+    });
+    out.push('</g></svg>');
+    return out.join('');
+  }
+
+  /* decorative hero network */
+  function heroSvg() {
+    var pos = { power: [235, 66], comms: [361, 104], finance: [414, 196], food: [361, 288], trust: [235, 326], medical: [109, 288], transit: [56, 196], water: [109, 104] };
+    var center = [235, 196];
+    var val = { power: 41, water: 63, comms: 78, food: 84, medical: 52, transit: 69, finance: 72, trust: 34 };
+    var r = 21, ring = 26;
+    var out = ['<svg class="hero-net" viewBox="0 0 470 392" aria-hidden="true">'];
+    out.push('<defs><filter id="blurHaloH" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="8"/></filter></defs>');
+    out.push('<g class="edges">');
+    E.EDGES.forEach(function (e) {
+      var d = edgePath(pos[e[0]], pos[e[1]], center);
+      var t = tierOf(val[e[0]]);
+      var flow = t === 'stable' ? 9 : t === 'caution' ? 5.5 : t === 'crisis' ? 3.4 : 7;
+      out.push('<g class="edge e-' + t + '" style="--flow:' + flow + 's"><path class="edge-base" d="' + d + '" stroke-width="' + (0.8 + e[2] * 2.6).toFixed(1) + '"/><path class="edge-flow" d="' + d + '" stroke-width="' + (0.8 + e[2] * 2.6).toFixed(1) + '"/></g>');
+    });
+    out.push('</g><g class="nodes">');
+    NODE_IDS.forEach(function (v) {
+      var p = pos[v], value = val[v], t = tierOf(value), C = 2 * Math.PI * ring;
+      out.push('<g class="node n-' + t + (v === 'power' || v === 'trust' ? ' warned' : '') + '" transform="translate(' + p[0] + ',' + p[1] + ')">' +
+        '<circle class="node-halo" r="34" filter="url(#blurHaloH)"/>' +
+        '<circle class="node-ring-bg" r="' + ring + '"/>' +
+        '<circle class="node-ring" r="' + ring + '" stroke-dasharray="' + C.toFixed(1) + '" stroke-dashoffset="' + (C * (1 - value / 100)).toFixed(1) + '" transform="rotate(-90)"/>' +
+        '<circle class="node-core" r="' + r + '"/>' +
+        '<g class="node-ic" transform="translate(-8.4,-17.4) scale(0.7)">' + ICONS[v] + '</g>' +
+        '<text class="node-pct" y="11" text-anchor="middle" style="font-size:17px">' + value + '</text>' +
+        '<text class="node-label" y="' + (r + 19) + '" text-anchor="middle" style="font-size:13px">' + nm(v) + '</text></g>');
+    });
+    out.push('</g></svg>');
+    return out.join('');
+  }
+
+  /* ======================================================================
+     HEADER
+     ====================================================================== */
+  function renderHeader() {
+    var main = App.lang === 'ko' ? '연쇄: 72시간' : 'CASCADE: 72H';
+    var sub = App.lang === 'ko' ? 'CASCADE · 72H' : '연쇄: 72시간';
+    $('#brand-main').textContent = main;
+    $('#brand-sub').textContent = sub;
+    $('#btn-info').textContent = L(UI.info);
+    $$('.lang-toggle button').forEach(function (b) {
+      var on = b.getAttribute('data-lang') === App.lang;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+  }
+
+  /* ======================================================================
+     TITLE SCREEN
+     ====================================================================== */
+  function scenarioCardHtml(scn) {
+    var isDaily = !!scn.daily;
+    var dateStr = App.dateStr;
+    return '<button class="scn-card' + (isDaily ? ' is-daily' : '') + '" data-action="start" data-scn="' + scn.id + '" style="--scn-accent:' + scn.accent + '">' +
+      '<div class="scn-top"><span class="scn-glyph">' + icon(scn.icon) + '</span><span class="scn-code">' + scn.code + '</span></div>' +
+      '<div class="scn-name">' + L(scn.name) + '</div>' +
+      '<div class="scn-sub">' + (isDaily ? L(UI.dailyBadge) + ' · ' + dateStr : L(scn.sub)) + '</div>' +
+      '<p class="scn-hook">' + L(scn.hook) + '</p>' +
+      '<div class="scn-foot">' + (isDaily
+        ? '<span class="scn-mix">' + (App.lang === 'ko' ? '날짜가 조합을 정한다' : 'The date picks the mix') + '</span>'
+        : '<span class="scn-first">' + L(UI.firstHit) + ' <b>' + L(scn.first) + '</b></span>') +
+      '<span class="scn-go">' + L(UI.startCta) + ' <i>▶</i></span></div>' +
+      '</button>';
+  }
+
+  function titleHtml() {
+    var h = [];
+    h.push('<section class="screen screen-title">');
+    h.push('<div class="hero">');
+    h.push('<div class="hero-copy">');
+    h.push('<div class="eyebrow"><span class="pulse-dot"></span>' + L(UI.kmEyebrow) + '</div>');
+    h.push('<h1 class="hero-title">' + (App.lang === 'ko' ? '연쇄<span class="colon">:</span> 72시간' : 'CASCADE<span class="colon">:</span> 72H') + '</h1>');
+    h.push('<div class="hero-alt">' + (App.lang === 'ko' ? 'CASCADE · 72 HOURS' : '연쇄: 72시간') + '</div>');
+    h.push('<p class="hero-hook">' + L(UI.heroHook).replace(/\n/g, '<br>') + '</p>');
+    h.push('<ul class="hero-meta">' + UI.heroMeta.map(function (m) { return '<li>' + L(m) + '</li>'; }).join('') + '</ul>');
+    h.push('</div>');
+    h.push('<div class="hero-visual">' + heroSvg() + '<div class="hero-visual-tag">' + (App.lang === 'ko' ? '예시 계통도 · 8개 노드' : 'Sample network · 8 nodes') + '</div></div>');
+    h.push('</div>');
+    /* how to play */
+    h.push('<div class="how">');
+    h.push('<div class="how-label">' + L(UI.howTitle) + '</div>');
+    h.push('<ol class="how-steps">' + UI.how.map(function (s, i) {
+      return '<li><span class="how-num">' + pad2(i + 1) + '</span><div><b>' + L(s.t) + '</b><p>' + L(s.d) + '</p></div></li>';
+    }).join('') + '</ol></div>');
+    /* scenarios */
+    h.push('<div class="sec-head"><h2>' + L(UI.selectTrigger) + '</h2><span class="sec-sub">' + L(UI.selectTriggerSub) + '</span></div>');
+    h.push('<div class="scn-grid">' + SCENARIOS.map(scenarioCardHtml).join('') + '</div>');
+    h.push('<p class="fixed-disclaimer"><span class="fd-mark">!</span>' + L(UI.disclaimer) + '</p>');
+    h.push('<footer class="site-foot">');
+    if (App.lastRun) {
+      var lr = App.lastRun;
+      h.push('<span class="last-run">' + L(UI.lastRun) + ' — ' + (lr.name ? L(lr.name) : lr.scnId) + ' · ' + lr.hours + 'h · ' + (App.lang === 'ko' ? '등급' : 'Grade') + ' ' + lr.grade + ' · ' + lr.date + '</span>');
+    }
+    h.push('<span class="foot-note">' + L(UI.footerNote) + '</span></footer>');
+    h.push('</section>');
+    return h.join('');
+  }
+
+  /* ======================================================================
+     PLAY SCREEN
+     ====================================================================== */
+  function ensureInspect() {
+    var s = App.state;
+    if (App.inspect && s.val[App.inspect] != null) return;
+    if (s.warnings && s.warnings.length) { App.inspect = s.warnings[0].node; return; }
+    var low = NODE_IDS[0];
+    NODE_IDS.forEach(function (v) { if (s.val[v] < s.val[low]) low = v; });
+    App.inspect = low;
+  }
+
+  function inspectorHtml() {
+    var s = App.state;
+    if (!s) return '';
+    ensureInspect();
+    var v = App.inspect;
+    var f = E.forecastNode(s.scn, s, v);
+    var meta = NODE_META[v];
+    var tier = tierOf(s.val[v]);
+    var outEdges = E.edgesOut(v), inEdges = E.edgesIn(v);
+    var h = [];
+    h.push('<div class="insp-head">');
+    h.push('<span class="insp-glyph n-' + tier + '">' + icon(v) + '</span>');
+    h.push('<div class="insp-title"><b>' + nm(v) + '</b><span class="insp-en">' + (App.lang === 'ko' ? meta.en : meta.ko) + '</span></div>');
+    h.push('<div class="insp-now"><span class="insp-val n-' + tier + '">' + Math.round(s.val[v]) + '<i>%</i></span><span class="tier-tag t-' + tier + '">' + tierLabel(s.val[v]) + '</span></div>');
+    h.push('</div>');
+    h.push('<p class="insp-desc">' + L(meta.desc) + '</p>');
+    h.push('<div class="insp-grid">');
+    h.push('<div class="insp-col"><h5>' + L(UI.inspOut) + '</h5>' + (outEdges.map(function (e) {
+      return '<button class="insp-link" data-action="inspect" data-node="' + e.to + '"><span>' + nm(e.to) + '</span><i>×' + e.w.toFixed(2) + '</i></button>';
+    }).join('')) + '</div>');
+    h.push('<div class="insp-col"><h5>' + L(UI.inspIn) + '</h5>' + (inEdges.map(function (e) {
+      return '<button class="insp-link" data-action="inspect" data-node="' + e.from + '"><span>' + nm(e.from) + '</span><i>×' + e.w.toFixed(2) + '</i></button>';
+    }).join('')) + '</div>');
+    /* forecast breakdown */
+    var rows = [];
+    rows.push('<div class="fc-row"><span>' + L(UI.inspScenario) + '</span><b class="neg">−' + f.base.toFixed(1) + '</b></div>');
+    f.casc.slice(0, 3).forEach(function (c) {
+      rows.push('<div class="fc-row"><span>' + L(UI.inspCascade) + ' · ' + nm(c.from) + ' <i>×' + c.w.toFixed(2) + '</i></span><b class="neg">−' + c.amt.toFixed(1) + '</b></div>');
+    });
+    if (f.casc.length > 3) rows.push('<div class="fc-row dim"><span>+ ' + (f.casc.length - 3) + (App.lang === 'ko' ? '개 더' : ' more') + '</span><b class="neg">−' + (f.cascSum - f.casc.slice(0, 3).reduce(function (a, c) { return a + c.amt; }, 0)).toFixed(1) + '</b></div>');
+    if (f.braceMult < 1) rows.push('<div class="fc-row pos-row"><span>' + L(UI.inspBrace) + '</span><b>−' + Math.round((1 - f.braceMult) * 100) + '%</b></div>');
+    rows.push('<div class="fc-row fc-total"><span>' + L(UI.inspForecast) + '</span><b class="' + (f.proj < E.WARN_AT ? 'neg' : '') + '">' + Math.round(s.val[v]) + ' → ' + f.proj + '</b></div>');
+    h.push('<div class="insp-col insp-next"><h5>' + L(UI.inspNext) + ' <em>×' + f.cascadeMul.toFixed(2) + '</em></h5>' + rows.join('') + '</div>');
+    h.push('</div>');
+    return h.join('');
+  }
+
+  function warningsHtml() {
+    var s = App.state;
+    var w = s.warnings || [];
+    var h = [];
+    h.push('<div class="warn-box ' + (w.length ? 'has' : 'none') + '">');
+    h.push('<div class="warn-head">' + icon('warn') + '<span>' + L(UI.warnTitle) + '</span></div>');
+    if (w.length) {
+      h.push('<div class="warn-chips">' + w.map(function (x) {
+        return '<button class="warn-chip t-' + tierOf(x.proj) + (App.inspect === x.node ? ' on' : '') + '" data-action="inspect" data-node="' + x.node + '">' +
+          '<span>' + nm(x.node) + '</span><b>' + x.now + '</b><i>→ ' + x.proj + '</i></button>';
+      }).join('') + '</div>');
+    } else {
+      h.push('<div class="warn-none">' + L(UI.warnNone) + '</div>');
+    }
+    h.push('</div>');
+    return h.join('');
+  }
+
+  function cardHtml(c, selected, selectedCost) {
+    var isSel = selected.indexOf(c.id) >= 0;
+    var over = !isSel && (selectedCost + c.cost > 2);
+    var fx = [];
+    Object.keys(c.fx).forEach(function (k) { if (c.fx[k] > 0) fx.push({ k: k, d: c.fx[k] }); });
+    Object.keys(c.fx).forEach(function (k) { if (c.fx[k] < 0) fx.push({ k: k, d: c.fx[k] }); });
+    var chips = fx.map(function (x) {
+      return '<span class="fx-chip ' + (x.d > 0 ? 'pos' : 'neg') + '">' + (x.d > 0 ? '+' : '−') + Math.abs(x.d) + ' ' + nm(x.k) + '</span>';
+    }).join('');
+    if (c.reform) chips += '<span class="fx-chip fx-reform">' + L(UI.reformChip) + c.reform.toFixed(2) + '</span>';
+    return '<button class="card cat-' + c.cat + (isSel ? ' selected' : '') + (over ? ' over' : '') + '" data-action="pick-card" data-card="' + c.id + '" aria-pressed="' + (isSel ? 'true' : 'false') + '">' +
+      '<div class="card-top">' +
+        '<span class="ap-badge' + (c.cost === 2 ? ' two' : '') + '"><b>' + c.cost + '</b><i>AP</i></span>' +
+        '<span class="cat-chip">' + L(UI.cat[c.cat]) + '</span>' +
+        '<span class="card-title">' + L(c.title) + '</span>' +
+        '<span class="card-check">✓</span>' +
+      '</div>' +
+      '<p class="card-desc">' + L(c.desc) + '</p>' +
+      '<div class="card-fx">' + chips + '</div>' +
+      '</button>';
+  }
+
+  function selectedCost() {
+    var s = App.state, sum = 0;
+    App.selected.forEach(function (id) { var c = s.offer.filter(function (o) { return o.id === id; })[0]; if (c) sum += c.cost; });
+    return sum;
+  }
+
+  function playHtml() {
+    var s = App.state, scn = s.scn;
+    var turn = s.turn + 1;                 // the turn about to be played (1..12)
+    var ph = E.phaseOf(turn);
+    var cf = E.cascadeFactor(s);
+    var h = [];
+    h.push('<section class="screen screen-play">');
+    /* play head */
+    h.push('<div class="play-head">');
+    h.push('<div class="ph-left"><span class="scn-pill" style="--scn-accent:' + scn.accent + '">' + icon(scn.icon) + '<b>' + L(scn.name) + '</b></span><span class="seed-pill">SEED ' + s.seedLabel + '</span>' + (scn.daily ? '<span class="seed-pill alt">' + L(scn.sub).replace(/^SEED [^·]+·\s*/, '') + '</span>' : '') + '</div>');
+    h.push('<div class="ph-right">' +
+      '<span class="stat-pill" title="' + (App.lang === 'ko' ? '방치 +0.12 · 완충 −0.04 · 개혁' : 'neglect +0.12 · buffer −0.04 · reform') + '">' + L(UI.cascadeMult) + ' <b>×' + cf.toFixed(2) + '</b></span>' +
+      '<span class="stat-pill">' + L(UI.bufferLabel) + ' <b>+' + s.buffer + '</b></span>' +
+      (s.reform > 0 ? '<span class="stat-pill">' + L(UI.reformLabel) + ' <b>−' + s.reform.toFixed(2) + '</b></span>' : '') +
+      '</div>');
+    h.push('</div>');
+    /* clock row */
+    h.push('<div class="clock-row">');
+    h.push('<div class="clock-now"><span class="clock-k">T+</span><span class="clock-num">' + pad2(turn * 6) + '</span><span class="clock-h">h</span></div>');
+    h.push('<div class="clock-sub"><b>' + L(UI.turn) + ' ' + turn + '</b> / 12</div>');
+    h.push('<div class="clock-mid">');
+    h.push('<div class="phase-row">' + [0, 1, 2].map(function (p) {
+      var range = E.phaseRange(p);
+      return '<span class="phase-chip' + (p === ph ? ' on' : '') + (p < ph ? ' past' : '') + '">' + ['I', 'II', 'III'][p] + ' · ' + L(UI.phaseNames[p]) + '<i>' + pad2(range[0] * 6) + '–' + pad2(range[1] * 6) + 'h</i></span>';
+    }).join('') + '</div>');
+    var ticks = [];
+    for (var i = 1; i <= 12; i++) {
+      ticks.push('<span class="tick' + (i < turn ? ' done' : i === turn ? ' now' : '') + (i === 5 || i === 9 ? ' brk' : '') + '"></span>');
+    }
+    h.push('<div class="ticks">' + ticks.join('') + '</div>');
+    h.push('</div></div>');
+
+    /* grid */
+    h.push('<div class="play-grid">');
+    /* ---- left: graph ---- */
+    h.push('<section class="panel graph-panel">');
+    h.push('<div class="panel-head"><h3>' + L(UI.graphTitle) + '</h3><span class="panel-hint">' + L(UI.graphHint) + '</span></div>');
+    h.push('<div class="graph-box" id="graph-box">' + graphSvg(s, { inspect: App.inspect }) + '<div class="fx-layer" id="fx-layer" aria-hidden="true"></div></div>');
+    h.push('<div class="legend-row">' + ['stable', 'caution', 'crisis', 'offline'].map(function (t, i) {
+      var cut = [TH.stable, TH.caution, TH.crisis, 0][i];
+      var rng = i === 0 ? '≥70' : i === 1 ? '40–69' : i === 2 ? '15–39' : '<15';
+      return '<span class="lg-item t-' + t + '"><i></i>' + L(UI.legend[i]) + ' <em>' + rng + '</em></span>';
+    }).join('') + '</div>');
+    h.push('<div class="inspector" id="inspector">' + inspectorHtml() + '</div>');
+    h.push('<div class="log-panel"><div class="log-head">' + L(UI.logTitle) + '</div><ul class="log-list" id="log-list">' +
+      (s.log.slice().reverse().map(function (e) { return '<li class="log-item lg-' + e.kind + '"><i></i><span>' + L(e) + '</span></li>'; }).join('') || '<li class="log-empty">' + L(UI.logEmpty) + '</li>') + '</ul></div>');
+    h.push('</section>');
+    /* ---- right: turn panel ---- */
+    h.push('<section class="panel turn-panel">');
+    h.push('<div class="flash-card">');
+    h.push('<div class="flash-top"><span class="flash-k"><i></i>' + L(UI.flashLabel) + '</span><span class="flash-t">T+' + pad2(turn * 6) + 'h · Phase ' + ['I', 'II', 'III'][ph] + '</span></div>');
+    h.push('<p class="flash-text">' + L(scn.flashes[turn - 1]) + '</p>');
+    h.push('<div class="flash-ev">' + L(scn.evidence[0]) + '</div>');
+    h.push('</div>');
+    h.push('<div id="warn-slot">' + warningsHtml() + '</div>');
+    h.push('<div class="cards-head"><h3>' + L(UI.cardsTitle) + '</h3><div class="ap-meter" id="ap-meter">' + apMeterHtml() + '</div></div>');
+    h.push('<div class="cards" id="cards">' + s.offer.map(function (c) { return cardHtml(c, App.selected, 0); }).join('') + '</div>');
+    h.push('<div class="sim-bar">');
+    h.push('<div class="sim-info" id="sim-summary">' + summaryHtml() + '</div>');
+    h.push('<button class="btn-primary sim-btn" data-action="simulate" id="sim-btn">' + L(UI.simBtn) + ' <i>▶</i></button>');
+    h.push('</div>');
+    h.push('</section>');
+    h.push('</div></section>');
+    return h.join('');
+  }
+
+  function apMeterHtml() {
+    var rem = 2 - selectedCost();
+    var out = '<span class="ap-label">AP</span>';
+    for (var i = 0; i < 2; i++) out += '<span class="ap-dot' + (i < rem ? ' on' : '') + '"></span>';
+    out += '<b class="ap-num">' + rem + '</b>';
+    return out;
+  }
+  function summaryHtml() {
+    var s = App.state;
+    if (!App.selected.length) return '<span class="sum-none">' + L(UI.selectedNone) + '</span>';
+    var rem = 2 - selectedCost();
+    if (App.lang === 'ko') return '<b>' + App.selected.length + '</b>' + L(UI.selSummary) + ' <b>' + rem + '</b>';
+    return '<b>' + App.selected.length + '</b> ' + L(UI.selSummary) + ' <b>' + rem + '</b>';
+  }
+
+  /* partial refresh after selecting a card */
+  function refreshSelection() {
+    var s = App.state;
+    if (!s) return;
+    var box = $('#cards');
+    if (box) box.innerHTML = s.offer.map(function (c) { return cardHtml(c, App.selected, selectedCost()); }).join('');
+    var ap = $('#ap-meter'); if (ap) ap.innerHTML = apMeterHtml();
+    var sum = $('#sim-summary'); if (sum) sum.innerHTML = summaryHtml();
+  }
+
+  function updateInspector() {
+    var s = App.state;
+    if (!s) return;
+    var insp = $('#inspector');
+    if (insp) insp.innerHTML = inspectorHtml();
+    $$('#graph .node').forEach(function (g) { g.classList.toggle('sel', g.getAttribute('data-node') === App.inspect); });
+    $$('.warn-chip').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-node') === App.inspect); });
+  }
+
+  function selectNode(v) {
+    if (!App.state || App.animating) return;
+    if (NODE_IDS.indexOf(v) < 0) return;
+    App.inspect = v;
+    updateInspector();
+  }
+
+  /* ======================================================================
+     SIMULATION ANIMATION
+     ====================================================================== */
+  function runSimAnimation(before, res) {
+    return new Promise(function (resolve) {
+      var s = App.state;
+      var svg = $('#graph');
+      var fxLayer = $('#fx-layer');
+      if (!svg || !fxLayer) { resolve(); return; }
+      var lay = graphLayout();
+      var C = 2 * Math.PI * lay.ring;
+      var reduced = false;
+      try { reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { reduced = false; }
+
+      function nodeEl(v) { return svg.querySelector('.node[data-node="' + v + '"]'); }
+      function setNode(v, value) {
+        var g = nodeEl(v);
+        if (!g) return;
+        value = Math.max(0, Math.min(100, value));
+        var pct = g.querySelector('.node-pct');
+        if (pct) pct.textContent = Math.round(value);
+        var ring = g.querySelector('.node-ring');
+        if (ring) ring.style.strokeDashoffset = String(C * (1 - value / 100));
+        var t = tierOf(value);
+        g.classList.remove('n-stable', 'n-caution', 'n-crisis', 'n-offline', 'is-off');
+        g.classList.add('n-' + t);
+        if (value < TH.crisis) g.classList.add('is-off');
+      }
+      function popup(v, text, kind, dy) {
+        var p = lay.pos[v];
+        var el = document.createElement('div');
+        el.className = 'popup pop-' + kind;
+        el.textContent = text;
+        var topNode = p[1] < lay.h * 0.34;
+        el.style.left = (p[0] / lay.w * 100) + '%';
+        el.style.top = ((topNode ? p[1] + lay.r + 26 : p[1] - lay.r - 4) + (dy || 0)) / lay.h * 100 + '%';
+        fxLayer.appendChild(el);
+        setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 1500);
+      }
+      function hotEdge(u, v) {
+        var g = svg.querySelector('.edge[data-from="' + u + '"][data-to="' + v + '"]');
+        if (g) g.classList.add('hot');
+      }
+
+      if (reduced) {
+        NODE_IDS.forEach(function (v) { setNode(v, res.final[v]); });
+        setTimeout(resolve, 260);
+        return;
+      }
+
+      /* events */
+      var events = [];
+      var k = 0;
+      Object.keys(res.fx).forEach(function (key) {
+        if (res.fx[key]) events.push({ t: 40 + (k++) * 70, fn: function () { popup(key, (res.fx[key] > 0 ? '+' : '−') + Math.abs(res.fx[key]), res.fx[key] > 0 ? 'buff' : 'fxneg', 0); } });
+      });
+      var j = 0;
+      NODE_IDS.forEach(function (v) {
+        var d = res.base[v];
+        if (d >= 0.8) events.push({ t: 330 + (j++) * 35, fn: function () { popup(v, '−' + Math.round(d), 'shock', 0); } });
+      });
+      var layerMap = {};
+      NODE_IDS.forEach(function (v) {
+        var d = res.depth[v];
+        if (d > 0) {
+          var cs = 0, froms = [];
+          Object.keys(res.casc[v]).forEach(function (u) { var amt = res.casc[v][u] * res.braceMult[v]; if (amt >= 0.3) { cs += amt; froms.push({ u: u, amt: amt }); } });
+          if (cs >= 0.8) { (layerMap[d] = layerMap[d] || []).push({ v: v, cs: cs, froms: froms }); }
+        }
+      });
+      Object.keys(layerMap).map(Number).sort(function (a, b) { return a - b; }).forEach(function (d) {
+        var t0 = 540 + (d - 1) * 230;
+        layerMap[d].forEach(function (item, idx) {
+          events.push({
+            t: t0 + idx * 35, fn: function () {
+              item.froms.forEach(function (f) { if (f.amt >= 0.5) hotEdge(f.u, item.v); });
+              popup(item.v, '−' + Math.round(item.cs), 'casc', 0);
+            }
+          });
+        });
+      });
+      events.push({ t: 300, fn: function () { E.EDGES.forEach(function (e) { if (res.working[e[0]] < 65 && (res.casc[e[1]][e[0]] || 0) > 0.2) hotEdge(e[0], e[1]); }); } });
+      events.sort(function (a, b) { return a.t - b.t; });
+
+      var T_A0 = 20, T_A1 = 300;      // card fx tween (before → working)
+      var T_B0 = 340, T_B1 = 1620;    // shock + cascade tween (working → final)
+      var TOTAL = 1960;
+      var start = performance.now();
+      var idx = 0;
+      function frame(now) {
+        var e = now - start;
+        while (idx < events.length && events[idx].t <= e) { events[idx].fn(); idx++; }
+        var A = Math.max(0, Math.min(1, (e - T_A0) / (T_A1 - T_A0)));
+        var Ae = 1 - Math.pow(1 - A, 2);
+        var B = Math.max(0, Math.min(1, (e - T_B0) / (T_B1 - T_B0)));
+        var Be = 1 - Math.pow(1 - B, 3);
+        NODE_IDS.forEach(function (v) {
+          var mid = before[v] + (res.working[v] - before[v]) * Ae;
+          var fin = mid + (res.final[v] - mid) * Be;
+          setNode(v, fin);
+        });
+        if (e < TOTAL) requestAnimationFrame(frame);
+        else {
+          NODE_IDS.forEach(function (v) { setNode(v, res.final[v]); });
+          setTimeout(resolve, 140);
+        }
+      }
+      requestAnimationFrame(frame);
+    });
+  }
+
+  function onSimulate() {
+    if (App.animating || !App.state || App.state.ending) return;
+    var s = App.state;
+    var before = Object.assign({}, s.val);
+    var chosen = App.selected.slice();
+    var btn = $('#sim-btn');
+    if (btn) { btn.disabled = true; btn.classList.add('running'); btn.innerHTML = L(UI.simRunning) + ' <i>◌</i>'; }
+    App.animating = true;
+    var res = E.applyTurn(s, chosen);
+    if (!res) { App.animating = false; return; }
+    runSimAnimation(before, res).then(function () {
+      App.animating = false;
+      App.selected = [];
+      App.inspect = null;
+      if (s.ending) {
+        enterResult();
+      } else {
+        render();
+        window.scrollTo(0, 0);
+      }
+    });
+  }
+
+  /* ======================================================================
+     RESULT SCREEN
+     ====================================================================== */
+  function timelineHtml(state) {
+    var r = state.result;
+    var h = [];
+    h.push('<div class="tl-grid">');
+    h.push('<div class="tl-corner"></div>');
+    for (var t = 0; t <= 12; t++) {
+      h.push('<div class="tl-colhead' + (t % 4 === 0 ? ' major' : '') + '">' + (t === 0 ? '0' : t * 6) + (t === 12 ? 'h' : '') + '</div>');
+    }
+    NODE_IDS.forEach(function (v) {
+      h.push('<div class="tl-rowlabel"><i class="tl-dot ' + tierOf(r.final[v]) + '"></i>' + nm(v) + '</div>');
+      for (var t = 0; t <= 12; t++) {
+        var val = r.history[t] ? r.history[t].vals[v] : r.history[r.history.length - 1].vals[v];
+        if (!r.history[t]) {
+          h.push('<div class="tl-cell tl-none"></div>');
+        } else {
+          h.push('<div class="tl-cell tl-' + tierOf(val) + '" title="T+' + (t * 6) + 'h ' + nm(v) + ' ' + val + '%" style="opacity:' + (0.28 + 0.72 * val / 100).toFixed(2) + '"></div>');
+        }
+      }
+    });
+    h.push('</div>');
+    return h.join('');
+  }
+
+  function firstCollapseText(r) {
+    if (!r.firstCollapse) return { main: L(UI.resNoCollapse), sub: L(UI.resNoCollapseSub) };
+    var fc = r.firstCollapse;
+    var main = nm(fc.node) + ' · T+' + fc.hour + 'h';
+    var scnObj = App.state.scn;
+    var scnDisp = scnObj.daily && scnObj.comboName ? scnObj.comboName : scnObj.name;
+    var sub = fc.cause.type === 'cascade'
+      ? (App.lang === 'ko' ? nm(fc.cause.from) + ' 붕괴의 연쇄' : 'cascade from ' + nm(fc.cause.from))
+      : (App.lang === 'ko' ? '직접 타격 — ' + L(scnDisp) : 'direct hit — ' + L(scnDisp));
+    return { main: main, sub: sub };
+  }
+
+  function resultHtml() {
+    var s = App.state, r = s.result, scn = s.scn;
+    var g = GRADES[r.grade];
+    var survived = r.ending === 'survived';
+    var fc = firstCollapseText(r);
+    var h = [];
+    h.push('<section class="screen screen-result">');
+    h.push('<div class="res-hero">');
+    h.push('<div class="res-eyebrow">SIMULATION COMPLETE · CASCADE 72H</div>');
+    h.push('<h2 class="res-title">' + L(survived ? UI.resSurvived : UI.resCollapsed) + ' <span class="res-hours">T+' + r.hours + 'h</span></h2>');
+    h.push('<p class="res-sub">' + L(survived ? UI.resSurvivedSub : UI.resCollapsedSub) + '</p>');
+    h.push('</div>');
+    h.push('<div class="res-grid">');
+    /* left */
+    h.push('<div class="panel res-left">');
+    h.push('<div class="grade-row">');
+    h.push('<div class="grade-ring g-' + r.grade + '"><svg viewBox="0 0 120 120"><circle class="gr-bg" cx="60" cy="60" r="52"/><circle class="gr-arc" cx="60" cy="60" r="52"/></svg><span class="grade-letter">' + r.grade + '</span></div>');
+    h.push('<div class="grade-copy"><div class="grade-k">' + L(UI.resGrade) + '</div><div class="grade-t">' + L(g.title) + '</div><p>' + L(g.desc) + '</p></div>');
+    h.push('</div>');
+    h.push('<div class="stat-grid">');
+    h.push('<div class="stat"><span>' + L(UI.resSurvTime) + '</span><b>' + r.hours + '<i>/72h</i></b></div>');
+    h.push('<div class="stat"><span>' + L(UI.resNodesKept) + '</span><b>' + r.alive.length + '<i>/8</i></b></div>');
+    h.push('<div class="stat"><span>' + L(UI.resFirstCollapse) + '</span><b class="stat-sm">' + fc.main + '</b><small>' + fc.sub + '</small></div>');
+    h.push('<div class="stat"><span>' + L(UI.resCascadeEnd) + '</span><b>×' + r.cascadeEnd.toFixed(2) + '</b><small>' + L(UI.resAnswered) + ' ' + r.answered + ' · ' + L(UI.resNeglected) + ' ' + r.neglected + '</small></div>');
+    h.push('</div>');
+    h.push('<div class="timeline-block"><h4>' + L(UI.resTimeline) + '</h4>' + timelineHtml(s) + '</div>');
+    h.push('</div>');
+    /* right */
+    h.push('<div class="panel res-right">');
+    h.push('<div class="panel-head"><h3>' + L(UI.resShareTitle) + '</h3><span class="panel-hint">' + L(UI.resShareHint) + '</span></div>');
+    h.push('<div class="canvas-wrap"><canvas id="share-canvas" width="1200" height="675" aria-label="share card"></canvas></div>');
+    h.push('<div class="res-actions">');
+    h.push('<button class="btn-primary" data-action="download-card" id="btn-download">' + L(UI.btnDownload) + ' <i>↓</i></button>');
+    h.push('<button class="btn-ghost" data-action="replay">' + L(UI.btnReplay) + '</button>');
+    h.push('<button class="btn-ghost" data-action="replay-same">' + L(UI.btnSameSeed) + '</button>');
+    h.push('<button class="btn-ghost" data-action="to-title">' + L(UI.btnOther) + '</button>');
+    h.push('</div>');
+    h.push('<div class="res-meta"><span class="scn-pill" style="--scn-accent:' + scn.accent + '">' + icon(scn.icon) + '<b>' + L(scn.name) + '</b></span><span class="seed-pill">SEED ' + s.seedLabel + '</span></div>');
+    h.push('</div>');
+    h.push('</div>');
+    /* bottom */
+    h.push('<div class="res-bottom">');
+    h.push('<div class="panel res-next"><h3>' + L(UI.resNext) + '</h3><ol class="next-list">' + UI.nextItems.map(function (it) { return '<li>' + L(it) + '</li>'; }).join('') + '</ol>' +
+      '<a class="portal-link" href="' + UI.portalUrl + '" target="_blank" rel="noopener noreferrer">' + L(UI.portalLabel) + ' ↗</a></div>');
+    h.push('<div class="panel res-weak"><h3>' + L(UI.resWeakest) + '</h3>');
+    h.push('<div class="weak-node n-' + tierOf(r.final[r.weakest]) + '">' + icon(r.weakest) + '<b>' + nm(r.weakest) + '</b><span>' + r.final[r.weakest] + '%</span><i class="tier-tag t-' + tierOf(r.final[r.weakest]) + '">' + tierLabel(r.final[r.weakest]) + '</i></div>');
+    h.push('<p class="weak-note">' + (App.lang === 'ko' ? '최종 가동률이 가장 낮은 노드다. 다음 재난에서는 이곳에 첫 카드를 쓰는 것이 좋다.' : 'The node with the lowest final level. Spend your first card here next time.') + '</p>');
+    h.push('<p class="res-prev"><b>' + L(UI.resPrevTitle) + '</b><br>' + L(UI.resPrevBody) + '</p>');
+    h.push('</div></div>');
+    h.push('<p class="fixed-disclaimer"><span class="fd-mark">!</span>' + L(UI.disclaimer) + '</p>');
+    h.push('</section>');
+    return h.join('');
+  }
+
+  function enterResult() {
+    var s = App.state, r = s.result;
+    App.screen = 'result';
+    /* remember last run */
+    try {
+      App.lastRun = { scnId: s.scnId, name: s.scn.name, hours: r.hours, grade: r.grade, date: (E.todayDateStr ? E.todayDateStr() : '') };
+      localStorage.setItem('cascade72h.last', JSON.stringify(App.lastRun));
+    } catch (e) { /* ignore storage errors */ }
+    render();
+    window.scrollTo(0, 0);
+  }
+  function loadLast() {
+    try { var raw = localStorage.getItem('cascade72h.last'); if (raw) App.lastRun = JSON.parse(raw); } catch (e) { App.lastRun = null; }
+  }
+
+  /* ======================================================================
+     SHARE CARD (Canvas 1200 × 675)
+     ====================================================================== */
+  var FONT_SANS = '"Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", "Noto Sans CJK KR", "Malgun Gothic", "Segoe UI", Roboto, Arial, sans-serif';
+  var FONT_MONO = '"SF Mono", ui-monospace, "JetBrains Mono", Menlo, Consolas, "Liberation Mono", "Noto Sans Mono CJK KR", monospace';
+
+  function hexA(hex, a) {
+    var h = hex.replace('#', '');
+    var n = parseInt(h, 16);
+    return 'rgba(' + ((n >> 16) & 255) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',' + a + ')';
+  }
+  function wrapLines(ctx, text, maxW, maxLines) {
+    var lines = [], cur = '';
+    var words = String(text).split(/(\s+)/);
+    for (var i = 0; i < words.length; i++) {
+      var test = cur + words[i];
+      if (ctx.measureText(test).width > maxW && cur) {
+        lines.push(cur.replace(/\s+$/, ''));
+        cur = words[i].replace(/^\s+/, '');
+        if (maxLines && lines.length === maxLines) break;
+      } else cur = test;
+    }
+    if (cur && (!maxLines || lines.length < maxLines)) lines.push(cur.replace(/\s+$/, ''));
+    if (maxLines && lines.length === maxLines) {
+      var last = lines[maxLines - 1];
+      while (ctx.measureText(last + '…').width > maxW && last.length > 1) last = last.slice(0, -1);
+      if (lines.length < maxLines || last.length < lines[maxLines - 1].length) lines[maxLines - 1] = last + '…';
+    }
+    return lines;
+  }
+  function rrect(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+  }
+
+  function drawShareCard() {
+    var cv = document.getElementById('share-canvas');
+    if (!cv || !App.state || !App.state.result) return;
+    var ctx = cv.getContext('2d');
+    var s = App.state, r = s.result, scn = s.scn;
+    var ko = App.lang === 'ko';
+    var g = GRADES[r.grade];
+    var W = 1200, H = 675;
+    var survived = r.ending === 'survived';
+    var gcol = r.grade === 'S' ? '#8ff5e6' : r.grade === 'A' ? '#45e0c8' : r.grade === 'B' ? '#f5b942' : r.grade === 'C' ? '#ff6b4a' : '#c2607f';
+
+    /* background */
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = '#0b0f17'; ctx.fillRect(0, 0, W, H);
+    var gr1 = ctx.createRadialGradient(140, -40, 10, 140, -40, 760);
+    gr1.addColorStop(0, 'rgba(69,224,200,0.16)'); gr1.addColorStop(1, 'rgba(69,224,200,0)');
+    ctx.fillStyle = gr1; ctx.fillRect(0, 0, W, H);
+    var gr2 = ctx.createRadialGradient(1180, 40, 10, 1180, 40, 680);
+    gr2.addColorStop(0, hexA(gcol, 0.16)); gr2.addColorStop(1, hexA(gcol, 0));
+    ctx.fillStyle = gr2; ctx.fillRect(0, 0, W, H);
+    var gr3 = ctx.createRadialGradient(600, 760, 10, 600, 760, 620);
+    gr3.addColorStop(0, 'rgba(255,107,74,0.10)'); gr3.addColorStop(1, 'rgba(255,107,74,0)');
+    ctx.fillStyle = gr3; ctx.fillRect(0, 0, W, H);
+    /* grid */
+    ctx.strokeStyle = 'rgba(148,178,214,0.055)'; ctx.lineWidth = 1;
+    for (var gx = 0; gx <= W; gx += 48) { ctx.beginPath(); ctx.moveTo(gx + 0.5, 0); ctx.lineTo(gx + 0.5, H); ctx.stroke(); }
+    for (var gy = 0; gy <= H; gy += 48) { ctx.beginPath(); ctx.moveTo(0, gy + 0.5); ctx.lineTo(W, gy + 0.5); ctx.stroke(); }
+
+    /* top bar */
+    ctx.save();
+    ctx.strokeStyle = '#e8eef7'; ctx.lineWidth = 2.2; ctx.lineCap = 'round';
+    function cdot(x, y, rr) { ctx.beginPath(); ctx.arc(x, y, rr, 0, Math.PI * 2); ctx.stroke(); }
+    ctx.save(); ctx.translate(64, 46); ctx.scale(1.25, 1.25);
+    cdot(7.6, 7.6, 3.1); cdot(24.2, 10.6, 2.7); cdot(13.2, 24.6, 2.9);
+    ctx.beginPath(); ctx.moveTo(10.5, 8.2); ctx.quadraticCurveTo(17, 9.2, 21.5, 10.3); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(21.8, 13); ctx.quadraticCurveTo(19.4, 17.2, 15.6, 22.2); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(11, 10.5); ctx.quadraticCurveTo(12, 16, 12.8, 22); ctx.stroke();
+    ctx.restore();
+    ctx.fillStyle = '#e8eef7'; ctx.textBaseline = 'alphabetic';
+    ctx.font = '700 25px ' + FONT_SANS; ctx.textAlign = 'left';
+    ctx.fillText(ko ? '연쇄: 72시간' : 'CASCADE: 72H', 112, 66);
+    ctx.font = '600 12px ' + FONT_MONO; ctx.fillStyle = 'rgba(159,176,198,0.85)';
+    drawSpaced(ctx, ko ? 'CASCADE · 72 HOURS' : '연쇄: 72시간 · SYSTEM RISK SIM', 112, 86, 2.4);
+    /* right: trigger + seed */
+    ctx.textAlign = 'right'; ctx.font = '600 20px ' + FONT_SANS; ctx.fillStyle = '#e8eef7';
+    ctx.fillText(L(scn.name), W - 64, 62);
+    ctx.font = '500 12.5px ' + FONT_MONO; ctx.fillStyle = 'rgba(159,176,198,0.85)';
+    ctx.fillText((scn.daily && scn.comboName ? L(scn.comboName) : L(scn.sub)) + '  ·  SEED ' + s.seedLabel, W - 64, 84);
+    /* hairline */
+    ctx.strokeStyle = 'rgba(148,178,214,0.16)'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(64, 104.5); ctx.lineTo(W - 64, 104.5); ctx.stroke();
+    ctx.restore();
+
+    /* eyebrow + big number */
+    ctx.textAlign = 'left';
+    ctx.fillStyle = 'rgba(159,176,198,0.92)'; ctx.font = '600 14px ' + FONT_MONO;
+    drawSpaced(ctx, ko ? '내 도시 생존 시간 · SURVIVAL TIME' : 'CITY SURVIVAL TIME', 64, 140, 2);
+    ctx.fillStyle = '#f2f7ff'; ctx.font = '800 158px ' + FONT_SANS;
+    ctx.fillText(String(r.hours), 58, 288);
+    var numW = ctx.measureText(String(r.hours)).width;
+    ctx.font = '600 40px ' + FONT_SANS; ctx.fillStyle = 'rgba(159,176,198,0.95)';
+    ctx.fillText('/ 72' + (ko ? '시간' : 'h'), 64 + numW + 14, 286);
+
+    /* grade title + desc */
+    ctx.fillStyle = '#ffffff'; ctx.font = '700 34px ' + FONT_SANS;
+    ctx.fillText(L(g.title), 64, 344);
+    ctx.fillStyle = 'rgba(159,176,198,0.95)'; ctx.font = '400 17.5px ' + FONT_SANS;
+    var dlines = wrapLines(ctx, L(g.desc), 640, 2);
+    dlines.forEach(function (ln, i) { ctx.fillText(ln, 64, 374 + i * 25); });
+
+    /* grade ring (right) */
+    var cx = 1016, cy = 218, rad = 84;
+    ctx.save();
+    ctx.strokeStyle = 'rgba(148,178,214,0.16)'; ctx.lineWidth = 9;
+    ctx.beginPath(); ctx.arc(cx, cy, rad, 0, Math.PI * 2); ctx.stroke();
+    ctx.strokeStyle = gcol; ctx.lineWidth = 9; ctx.lineCap = 'round';
+    ctx.shadowColor = hexA(gcol, 0.75); ctx.shadowBlur = 26;
+    ctx.beginPath(); ctx.arc(cx, cy, rad, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * 0.995); ctx.stroke();
+    ctx.restore();
+    ctx.fillStyle = gcol; ctx.font = '800 104px ' + FONT_SANS; ctx.textAlign = 'center';
+    ctx.fillText(r.grade, cx, cy + 37);
+    ctx.fillStyle = 'rgba(159,176,198,0.9)'; ctx.font = '600 12px ' + FONT_MONO;
+    drawSpacedCenter(ctx, ko ? '연쇄 등급 · CASCADE GRADE' : 'CASCADE GRADE', cx, 122, 2);
+    ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(232,238,247,0.92)'; ctx.font = '600 16px ' + FONT_SANS;
+    ctx.fillText(L(survived ? UI.resSurvived : UI.resCollapsed) + ' · T+' + r.hours + 'h', cx, 334);
+
+    /* stat blocks */
+    var fc = firstCollapseText(r);
+    var stats = [
+      { k: ko ? '지켜낸 노드' : 'NODES ONLINE', v: r.alive.length + ' / 8' },
+      { k: ko ? '최초 붕괴' : 'FIRST COLLAPSE', v: fc.main, s: fc.sub },
+      { k: ko ? '경고 대응 / 방치' : 'ANSWERED / IGNORED', v: r.answered + ' / ' + r.neglected },
+      { k: ko ? '최종 연쇄 계수' : 'FINAL CASCADE ×', v: '×' + r.cascadeEnd.toFixed(2) }
+    ];
+    var sx = [64, 300, 560, 820];
+    ctx.textAlign = 'left';
+    stats.forEach(function (st, i) {
+      ctx.fillStyle = 'rgba(159,176,198,0.85)'; ctx.font = '600 11.5px ' + FONT_MONO;
+      drawSpaced(ctx, st.k, sx[i], 442, 1.4);
+      ctx.fillStyle = '#eef4fc'; ctx.font = '700 25px ' + FONT_SANS;
+      var vv = st.v; if (ctx.measureText(vv).width > 236) { ctx.font = '700 19px ' + FONT_SANS; }
+      ctx.fillText(vv, sx[i], 471);
+      if (st.s) { ctx.fillStyle = 'rgba(159,176,198,0.85)'; ctx.font = '400 12.5px ' + FONT_SANS; ctx.fillText(st.s, sx[i], 489); }
+    });
+
+    /* heat matrix: 13 cols × 8 rows */
+    var mx = 64, my = 508, cw = 74, ch = 10.5, gap = 2.5;
+    for (var t = 0; t <= 12; t++) {
+      var vals = r.history[t] ? r.history[t].vals : null;
+      for (var n = 0; n < NODE_IDS.length; n++) {
+        var v = NODE_IDS[n];
+        var x = mx + t * (cw + gap), y = my + n * (ch + gap);
+        if (!vals) { ctx.fillStyle = 'rgba(148,178,214,0.05)'; rrect(ctx, x, y, cw, ch, 2.5); ctx.fill(); continue; }
+        var val = vals[v];
+        var tc = tierColor(val);
+        ctx.fillStyle = hexA(tc, 0.26 + 0.7 * (val / 100));
+        rrect(ctx, x, y, cw, ch, 2.5); ctx.fill();
+      }
+    }
+    ctx.fillStyle = 'rgba(159,176,198,0.8)'; ctx.font = '500 11px ' + FONT_MONO; ctx.textAlign = 'center';
+    [0, 4, 8, 12].forEach(function (t) { ctx.fillText((t * 6) + 'h', mx + t * (cw + gap) + cw / 2, my + 8 * (ch + gap) + 12); });
+    ctx.textAlign = 'left'; ctx.font = '400 10.5px ' + FONT_SANS;
+    NODE_IDS.forEach(function (v, n) { ctx.fillText(nm(v), mx + 13 * (cw + gap) + 6, my + n * (ch + gap) + 9); });
+
+    /* footer */
+    ctx.strokeStyle = 'rgba(148,178,214,0.16)'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(64, 638.5); ctx.lineTo(W - 64, 638.5); ctx.stroke();
+    ctx.fillStyle = 'rgba(159,176,198,0.8)'; ctx.font = '400 12.5px ' + FONT_SANS; ctx.textAlign = 'left';
+    ctx.fillText(L(UI.disclaimer), 64, 658);
+    ctx.textAlign = 'right'; ctx.font = '600 11.5px ' + FONT_MONO; ctx.fillStyle = 'rgba(159,176,198,0.7)';
+    ctx.fillText('CASCADE: 72H · ' + (E.todayDateStr ? E.todayDateStr() : '') + ' · SEED ' + s.seedLabel, W - 64, 658);
+  }
+
+  function spacedWidth(ctx, text, spacing) {
+    var w = 0;
+    for (var i = 0; i < text.length; i++) w += ctx.measureText(text[i]).width + spacing;
+    return w - spacing;
+  }
+  function drawSpacedCenter(ctx, text, cx, y, spacing) {
+    drawSpaced(ctx, text, cx - spacedWidth(ctx, text, spacing) / 2, y, spacing);
+  }
+  function drawSpaced(ctx, text, x, y, spacing) {
+    var cur = x;
+    var prevAlign = ctx.textAlign;
+    ctx.textAlign = 'left';
+    for (var i = 0; i < text.length; i++) {
+      var ch = text[i];
+      ctx.fillText(ch, cur, y);
+      cur += ctx.measureText(ch).width + spacing;
+    }
+    ctx.textAlign = prevAlign;
+  }
+
+  function downloadCard() {
+    var cv = document.getElementById('share-canvas');
+    if (!cv) return;
+    try {
+      cv.toBlob(function (blob) {
+        if (!blob) return;
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = 'cascade-72h-' + App.state.scnId + '-grade-' + App.state.grade + '.png';
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(function () { document.body.removeChild(a); URL.revokeObjectURL(url); }, 1200);
+      }, 'image/png');
+    } catch (e) { toast('PNG export failed'); }
+  }
+
+  var toastTimer = null;
+  function toast(msg) {
+    var el = document.getElementById('toast');
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { el.classList.remove('show'); }, 2200);
+  }
+
+  /* ======================================================================
+     MODAL
+     ====================================================================== */
+  function modalHtml() {
+    var h = [];
+    h.push('<div class="modal-backdrop" data-action="close-modal">');
+    h.push('<div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">');
+    h.push('<div class="modal-head"><h2 id="modal-title">' + L(UI.modalTitle) + '</h2><button class="modal-close" data-action="close-modal" aria-label="' + L(UI.close) + '">✕</button></div>');
+    h.push('<div class="modal-body">');
+    h.push('<div class="rule-box"><b>!</b><span>' + L(UI.disclaimer) + '</span></div>');
+    h.push('<h3>' + L(UI.modalRules) + '</h3><ul class="rules">' + UI.rules.map(function (r) { return '<li>' + L(r) + '</li>'; }).join('') + '</ul>');
+    h.push('<h3>' + L(UI.modalSourcesTitle) + '</h3><p class="modal-note">' + L(UI.modalSourceNote) + '</p>');
+    SOURCES.forEach(function (grp) {
+      h.push('<h4>' + L(grp.group) + '</h4><ul class="src-list">');
+      grp.items.forEach(function (it) {
+        h.push('<li><a href="' + it.url + '" target="_blank" rel="noopener noreferrer">' + it.title + ' ↗</a><span>' + L(it.used) + '</span></li>');
+      });
+      h.push('</ul>');
+    });
+    h.push('<p class="modal-tail">' + L(UI.modalTail) + '</p>');
+    h.push('</div></div></div>');
+    return h.join('');
+  }
+  function renderModal() {
+    var root = document.getElementById('modal-root');
+    root.innerHTML = App.modal ? modalHtml() : '';
+    document.body.classList.toggle('modal-open', !!App.modal);
+  }
+  function openModal() { App.modal = true; renderModal(); var m = $('.modal'); if (m) m.querySelector('.modal-close').focus(); }
+  function closeModal() { App.modal = false; renderModal(); }
+
+  /* ======================================================================
+     RENDER / NAVIGATION
+     ====================================================================== */
+  function render() {
+    document.documentElement.lang = App.lang === 'ko' ? 'ko' : 'en';
+    document.body.dataset.screen = App.screen;
+    renderHeader();
+    var app = $('#app');
+    if (App.screen === 'title') app.innerHTML = titleHtml();
+    else if (App.screen === 'play') app.innerHTML = playHtml();
+    else if (App.screen === 'result') { app.innerHTML = resultHtml(); drawShareCard(); }
+    if (App.modal) renderModal();
+  }
+
+  function setLang(lang) {
+    if (lang !== 'ko' && lang !== 'en') return;
+    if (App.lang === lang) return;
+    App.lang = lang;
+    if (App.animating) return; // applied on next render
+    render();
+  }
+
+  function startScenario(id, opts) {
+    opts = opts || {};
+    var dateStr = App.dateStr || E.todayDateStr();
+    var scn = E.getScenario(id, dateStr);
+    var seedNum, seedLabel;
+    if (opts.sameSeed && App.lastSeed && App.lastSeed.id === id) {
+      seedNum = App.lastSeed.num; seedLabel = App.lastSeed.label;
+    } else if (scn.id === 'daily') {
+      seedNum = parseInt(dateStr.replace(/-/g, ''), 10); seedLabel = dateStr.replace(/-/g, '');
+    } else {
+      seedNum = E.randomSeed(); seedLabel = E.seedLabelFor(seedNum);
+    }
+    App.state = E.createGame(scn, seedNum, seedLabel);
+    App.lastSeed = { id: id, num: seedNum, label: seedLabel };
+    App.selected = []; App.inspect = null; App.animating = false;
+    App.screen = 'play';
+    render();
+    window.scrollTo(0, 0);
+  }
+  function goTitle() {
+    if (App.animating) return;
+    App.screen = 'title';
+    App.state = null; App.selected = []; App.inspect = null;
+    render();
+    window.scrollTo(0, 0);
+  }
+
+  /* ---------- actions ---------- */
+  function toggleCard(id) {
+    if (!App.state || App.animating) return;
+    var c = App.state.offer.filter(function (o) { return o.id === id; })[0];
+    if (!c) return;
+    var idx = App.selected.indexOf(id);
+    if (idx >= 0) { App.selected.splice(idx, 1); }
+    else if (selectedCost() + c.cost <= 2) { App.selected.push(id); }
+    else { App.selected = [id]; }
+    refreshSelection();
+  }
+
+  function onAction(action, el, e) {
+    switch (action) {
+      case 'home': if (App.screen !== 'title' && !App.animating) goTitle(); break;
+      case 'open-info': openModal(); break;
+      case 'close-modal': if (e.target === el) closeModal(); break;
+      case 'lang': setLang(el.getAttribute('data-lang')); break;
+      case 'start': startScenario(el.getAttribute('data-scn')); break;
+      case 'pick-card': toggleCard(el.getAttribute('data-card')); break;
+      case 'simulate': onSimulate(); break;
+      case 'inspect': selectNode(el.getAttribute('data-node')); break;
+      case 'download-card': downloadCard(); break;
+      case 'replay': if (App.state) startScenario(App.state.scnId); break;
+      case 'replay-same': if (App.state) startScenario(App.state.scnId, { sameSeed: true }); break;
+      case 'to-title': goTitle(); break;
+    }
+  }
+
+  /* ---------- events ---------- */
+  document.addEventListener('click', function (e) {
+    var nodeEl = e.target.closest ? e.target.closest('.node') : null;
+    if (nodeEl && App.screen === 'play' && nodeEl.closest('#graph')) {
+      selectNode(nodeEl.getAttribute('data-node'));
+      return;
+    }
+    var el = e.target.closest ? e.target.closest('[data-action]') : null;
+    if (!el) return;
+    onAction(el.getAttribute('data-action'), el, e);
+  });
+
+  var hoverBound = false;
+  document.addEventListener('mouseover', function (e) {
+    if (!hoverBound) { try { hoverBound = window.matchMedia('(hover: hover)').matches; } catch (err) { hoverBound = false; } }
+    if (!hoverBound || App.screen !== 'play' || App.animating) return;
+    var nodeEl = e.target.closest ? e.target.closest('.node') : null;
+    if (nodeEl && nodeEl.closest('#graph')) {
+      var v = nodeEl.getAttribute('data-node');
+      if (v && v !== App.inspect) { App.inspect = v; updateInspector(); }
+    }
+  });
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && App.modal) { closeModal(); return; }
+    if ((e.key === 'Enter' || e.key === ' ') && e.target.closest) {
+      var nodeEl = e.target.closest('.node');
+      if (nodeEl && nodeEl.closest('#graph')) { e.preventDefault(); selectNode(nodeEl.getAttribute('data-node')); }
+    }
+  });
+
+  var resizeTimer = null, lastLayout = null;
+  window.addEventListener('resize', function () {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(function () {
+      var lay = detectLayout();
+      if (lay === App.layout) return;
+      App.layout = lay;
+      if (App.screen === 'play' && App.state && !App.animating) { ensureInspect(); render(); }
+    }, 180);
+  });
+
+  /* ---------- boot ---------- */
+  function boot() {
+    App.dateStr = E.todayDateStr();
+    App.layout = detectLayout();
+    loadLast();
+    render();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+
+  /* QA / debug surface */
+  function startWithSeed(id, seedNum, label) {
+    var dateStr = App.dateStr || E.todayDateStr();
+    var scn = E.getScenario(id, dateStr);
+    var lab = label || E.seedLabelFor(seedNum);
+    App.state = E.createGame(scn, seedNum >>> 0, lab);
+    App.lastSeed = { id: id, num: seedNum >>> 0, label: lab };
+    App.selected = []; App.inspect = null; App.animating = false;
+    App.screen = 'play';
+    render();
+    window.scrollTo(0, 0);
+  }
+  window.__cascade = {
+    App: App, E: E,
+    startScenario: startScenario, startWithSeed: startWithSeed, goTitle: goTitle, setLang: setLang, onSimulate: onSimulate,
+    drawShareCard: drawShareCard, ensureInspect: ensureInspect
+  };
+})();
+
+</script>
+</body>
+</html>
